@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: agendai
+      POSTGRES_USER: ${DB_USER:-agendai}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-agendai_demo}
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d agendai"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  api:
+    build: ./api
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      DB_URL: jdbc:postgresql://db:5432/agendai
+      DB_USER: ${DB_USER:-agendai}
+      DB_PASSWORD: ${DB_PASSWORD:-agendai_demo}
+volumes:
+  database:
