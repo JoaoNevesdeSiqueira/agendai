@@ -1,0 +1,253 @@
+package br.dev.agendai.scheduling;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.net.URI;
+import java.net.http.*;
+import java.time.*;
+import java.time.Instant;
+import java.util.*;
+import java.util.concurrent.*;
+import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.*;
+import tools.jackson.databind.JsonNode;
+
+class BookingApiTest extends ApiIntegrationSupport {
+  @Autowired JwtEncoder jwtEncoder;
+
+  @Test
+  void expiredAccessAndRefreshAreRejected() throws Exception {
+    var old = Instant.now().minusSeconds(3600);
+    var claims =
+        JwtClaimsSet.builder()
+            .issuer("agendai-api")
+            .subject(UUID.randomUUID().toString())
+            .issuedAt(old.minusSeconds(900))
+            .expiresAt(old)
+            .build();
+    var header = JwsHeader.with(MacAlgorithm.HS256).build();
+    var expired = jwtEncoder.encode(JwtEncoderParameters.from(header, claims));
+    var denied = request("GET", appointments, expired.getTokenValue(), null);
+    assertThat(denied.statusCode()).isEqualTo(401);
+    assertThat(json.readTree(denied.body()).get("status").asInt()).isEqualTo(401);
+    var tokens = login("sam");
+    db.sql(
+            "UPDATE refresh_session SET expires_at=now()-interval '1 second' WHERE account_id=(SELECT id FROM app_account WHERE email='sam@agendai.example')")
+        .update();
+    assertThat(
+            request(
+                    "POST",
+                    "/api/auth/refresh",
+                    null,
+                    Map.of("refreshToken", tokens.get("refreshToken").asString()))
+                .statusCode())
+        .isEqualTo(401);
+  }
+
+  static final String PASSWORD = "DemoAgenda2026!";
+  final String appointments = path + "/appointments";
+
+  @BeforeAll
+  static void additionalAccounts(@Autowired JdbcClient db) {
+    db.sql("INSERT INTO business(slug,name,zone_id) VALUES ('studio','Studio','UTC')").update();
+    db.sql(
+            "INSERT INTO professional(business_id,name) SELECT id,'Sam' FROM business WHERE slug='barbearia-demo'")
+        .update();
+    db.sql(
+            """
+            INSERT INTO app_account(email,password_hash,role,business_id,professional_id)
+            SELECT 'outro@agendai.example',password_hash,'customer',NULL::bigint,NULL::bigint FROM app_account WHERE role='customer'
+            UNION ALL SELECT 'outrodono@agendai.example',a.password_hash,'owner',b.id,NULL FROM app_account a,business b WHERE a.role='owner' AND b.slug='studio'
+            UNION ALL SELECT 'sam@agendai.example',a.password_hash,'professional',p.business_id,p.id FROM app_account a,professional p WHERE a.role='professional' AND p.name='Sam'
+            """)
+        .update();
+  }
+
+  HttpResponse<String> request(String method, String url, String token, Object body)
+      throws Exception {
+    var builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + url));
+    if (token != null) builder.header("Authorization", "Bearer " + token);
+    if (body != null) builder.header("Content-Type", "application/json");
+    builder.method(
+        method,
+        body == null
+            ? HttpRequest.BodyPublishers.noBody()
+            : HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body)));
+    return client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+  }
+
+  JsonNode login(String user) throws Exception {
+    var result =
+        request(
+            "POST",
+            "/api/auth/login",
+            null,
+            Map.of("email", user + "@agendai.example", "password", PASSWORD));
+    assertThat(result.statusCode()).isEqualTo(200);
+    assertThat(result.headers().firstValue("cache-control")).contains("no-store");
+    return json.readTree(result.body());
+  }
+
+  String token(String user) throws Exception {
+    return login(user).get("accessToken").asString();
+  }
+
+  HttpResponse<String> reserve(String token, String start) throws Exception {
+    return request(
+        "POST",
+        appointments,
+        token,
+        Map.of("professionalId", 1, "serviceId", 1, "startsAt", start));
+  }
+
+  long createdId(String token, String start) throws Exception {
+    var response = reserve(token, start);
+    assertThat(response.statusCode()).isEqualTo(201);
+    var booking = json.readTree(response.body());
+    long id = booking.get("id").asLong();
+    assertThat(response.headers().firstValue("location").orElseThrow())
+        .endsWith("/appointments/" + id);
+    assertThat(booking.get("status").asString()).isEqualTo("scheduled");
+    assertThat(booking.get("bookedPrice").decimalValue()).isEqualByComparingTo("45");
+    return id;
+  }
+
+  @Test
+  void requiresCredentialsAndRotatesEachRefreshTokenOnce() throws Exception {
+    assertThat(request("GET", appointments, null, null).statusCode()).isEqualTo(401);
+    assertThat(request("GET", appointments, "invalid", null).statusCode()).isEqualTo(401);
+    assertThat(
+            request(
+                    "POST",
+                    "/api/auth/login",
+                    null,
+                    Map.of("email", "cliente@agendai.example", "password", "wrong"))
+                .statusCode())
+        .isEqualTo(401);
+    var old = login("cliente");
+    assertThat(old.get("role").asString()).isEqualTo("customer");
+    var refresh = Map.of("refreshToken", old.get("refreshToken").asString());
+    var renewed = request("POST", "/api/auth/refresh", null, refresh);
+    assertThat(renewed.statusCode()).isEqualTo(200);
+    var fresh = json.readTree(renewed.body());
+    assertThat(fresh.get("refreshToken")).isNotEqualTo(old.get("refreshToken"));
+    assertThat(request("GET", appointments, fresh.get("accessToken").asString(), null).statusCode())
+        .isEqualTo(200);
+    assertThat(request("POST", "/api/auth/refresh", null, refresh).statusCode()).isEqualTo(401);
+  }
+
+  @Test
+  void ownersAndProfessionalsCanOnlyManageTheirOwnScope() throws Exception {
+    String customer = token("cliente"),
+        pro = token("alex"),
+        owner = token("dono"),
+        other = token("outro");
+    String staff = token("sam"), external = token("outrodono");
+    var id = createdId(customer, "2099-01-12T12:00:00Z");
+    String item = appointments + "/" + id;
+    for (var outsider : List.of(other, staff, external)) {
+      assertThat(request("GET", item, outsider, null).statusCode()).isEqualTo(404);
+      assertThat(request("POST", item + "/cancel", outsider, null).statusCode()).isEqualTo(404);
+    }
+    assertThat(json.readTree(request("GET", appointments, staff, null).body()).size()).isZero();
+    assertThat(request("GET", appointments, external, null).statusCode()).isEqualTo(404);
+    for (var insider : List.of(customer, pro, owner))
+      assertThat(request("GET", item, insider, null).statusCode()).isEqualTo(200);
+    assertThat(reserve(owner, "2099-01-12T13:00:00Z").statusCode()).isEqualTo(403);
+    assertThat(reserve(pro, "2099-01-12T13:00:00Z").statusCode()).isEqualTo(403);
+    var confirmed = Map.of("status", "confirmed");
+    assertThat(request("PATCH", item + "/status", customer, confirmed).statusCode()).isEqualTo(403);
+    assertThat(request("PATCH", item + "/status", pro, confirmed).statusCode()).isEqualTo(200);
+    assertThat(
+            request("PATCH", item + "/status", owner, Map.of("status", "completed")).statusCode())
+        .isEqualTo(409);
+    assertThat(request("POST", item + "/cancel", owner, null).statusCode()).isEqualTo(200);
+    assertThat(request("PATCH", item + "/status", pro, confirmed).statusCode()).isEqualTo(409);
+  }
+
+  @Test
+  void cancellationReleasesSlotAndRespectsBusinessNotice() throws Exception {
+    var customer = token("cliente");
+    String start = "2099-01-19T12:00:00Z";
+    long id = createdId(customer, start);
+    assertThat(reserve(customer, start).statusCode()).isEqualTo(409);
+    String cancel = appointments + "/" + id + "/cancel";
+    assertThat(request("POST", cancel, customer, null).statusCode()).isEqualTo(200);
+    assertThat(request("POST", cancel, customer, null).statusCode()).isEqualTo(200);
+    long replacement = createdId(customer, start);
+    db.sql(
+            "UPDATE appointment SET starts_at=now()+interval '1 hour',ends_at=now()+interval '90 minutes' WHERE id=?")
+        .param(replacement)
+        .update();
+    assertThat(
+            request("POST", appointments + "/" + replacement + "/cancel", customer, null)
+                .statusCode())
+        .isEqualTo(409);
+  }
+
+  @Test
+  void refusesOffGridAndOutOfHoursRequests() throws Exception {
+    var customer = token("cliente");
+    for (var start :
+        List.of("2099-01-26T12:08:00Z", "2099-01-26T15:00:00Z", "2020-01-01T12:00:00Z")) {
+      assertThat(reserve(customer, start).statusCode()).isEqualTo(409);
+    }
+    assertThat(request("POST", appointments, customer, Map.of("professionalId", 1)).statusCode())
+        .isEqualTo(400);
+  }
+
+  @Test
+  void simultaneousCustomersReceiveCreatedAndConflict() throws Exception {
+    var a = token("cliente");
+    var b = token("outro");
+    var barrier = new CyclicBarrier(2);
+    String start = "2099-02-02T12:00:00Z";
+    try (var executor = Executors.newFixedThreadPool(2)) {
+      var first =
+          executor.submit(
+              () -> {
+                barrier.await(5, TimeUnit.SECONDS);
+                return reserve(a, start).statusCode();
+              });
+      var second =
+          executor.submit(
+              () -> {
+                barrier.await(5, TimeUnit.SECONDS);
+                return reserve(b, start).statusCode();
+              });
+      assertThat(List.of(first.get(10, TimeUnit.SECONDS), second.get(10, TimeUnit.SECONDS)))
+          .containsExactlyInAnyOrder(201, 409);
+    }
+    assertThat(
+            db.sql(
+                    "SELECT count(*) FROM appointment WHERE starts_at=CAST(? AS timestamptz) AND status='scheduled'")
+                .param(start)
+                .query(Integer.class)
+                .single())
+        .isOne();
+  }
+
+  @Test
+  void pastConfirmedAppointmentsCanBeCompletedAndScheduledOnesMarkedAbsent() throws Exception {
+    var customer = token("cliente");
+    var owner = token("dono");
+    for (var target : List.of("completed", "no_show")) {
+      long id = createdId(customer, "2099-02-09T12:00:00Z");
+      String status = target.equals("completed") ? "confirmed" : "scheduled";
+      String initial = target.equals("completed") ? "2020-01-01T12:00Z" : "2020-01-02T12:00Z";
+      db.sql(
+              "UPDATE appointment SET starts_at=CAST(? AS timestamptz),ends_at=CAST(? AS timestamptz)+interval '30 minutes',status=? WHERE id=?")
+          .params(initial, initial, status, id)
+          .update();
+      var result =
+          request("PATCH", appointments + "/" + id + "/status", owner, Map.of("status", target));
+      assertThat(result.statusCode()).isEqualTo(200);
+      assertThat(json.readTree(result.body()).get("status").asString()).isEqualTo(target);
+      assertThat(request("POST", appointments + "/" + id + "/cancel", customer, null).statusCode())
+          .isEqualTo(409);
+    }
+  }
+}
