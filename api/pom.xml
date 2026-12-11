@@ -8,6 +8,12 @@
   <properties><java.version>25</java.version></properties>
   <dependencies>
     <dependency>
+      <groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+    <dependency>
       <groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
     <dependency>
@@ -52,7 +58,7 @@
         <executions>
           <execution><goals><goal>prepare-agent</goal></goals></execution>
           <execution><id>coverage</id><phase>verify</phase><goals><goal>report</goal><goal>check</goal></goals>
-            <configuration><rules><rule><element>CLASS</element><includes><include>br.dev.agendai.scheduling.SlotCalculator</include><include>br.dev.agendai.scheduling.AvailabilityService</include></includes>
+            <configuration><rules><rule><element>CLASS</element><includes><include>br.dev.agendai.scheduling.SlotCalculator</include><include>br.dev.agendai.scheduling.AvailabilityService</include><include>br.dev.agendai.booking.BookingService</include><include>br.dev.agendai.auth.AuthService</include></includes>
               <limits><limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>0.70</minimum></limit></limits>
             </rule></rules></configuration>
           </execution>

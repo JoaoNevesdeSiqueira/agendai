@@ -22,6 +22,7 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: demo
       DB_URL: jdbc:postgresql://db:5432/agendai
+      JWT_SECRET_BASE64: ${JWT_SECRET_BASE64:-}
       DB_USER: ${DB_USER:-agendai}
       DB_PASSWORD: ${DB_PASSWORD:-agendai_demo}
 volumes:
