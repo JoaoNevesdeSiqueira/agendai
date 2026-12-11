@@ -1,6 +1,6 @@
 # Agendaí
 
-O projeto está no marco de consulta de horários. Antes de começar outro marco, leia o plano privado mantido na raiz do portfólio. Registre mudanças pequenas com código em inglês e documentação em português.
+A API inclui consulta de horários, autenticação e gestão de reservas. Antes de começar outro marco, leia o plano privado mantido na raiz do portfólio. Registre mudanças pequenas com código em inglês e documentação em português.
 
 - Na raiz, `docker compose up --build` inicia a API e o PostgreSQL com dados fictícios.
 - Em `api/`, `./mvnw verify` compila, testa, verifica a formatação, gera cobertura e empacota o JAR. No Windows, use `.\mvnw.cmd verify`.
