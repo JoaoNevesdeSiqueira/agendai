@@ -12,9 +12,11 @@ type Credentials = z.infer<typeof schema>;
 export function Login({
   demo,
   onLogin,
+  staff = false,
 }: {
   demo: boolean;
   onLogin: (s: Session) => void;
+  staff?: boolean;
 }) {
   const {
     register,
@@ -28,8 +30,16 @@ export function Login({
     setBusy(true);
     try {
       const session = await post<Session>("/api/auth/login", data);
-      if (session.role !== "customer") {
-        setError("Entre com uma conta de cliente para reservar.");
+      if (
+        staff
+          ? !["owner", "professional"].includes(session.role)
+          : session.role !== "customer"
+      ) {
+        setError(
+          staff
+            ? "Entre com uma conta de profissional ou dono."
+            : "Entre com uma conta de cliente para reservar.",
+        );
         return;
       }
       onLogin(session);
@@ -45,8 +55,8 @@ export function Login({
   }
   return (
     <div className="login">
-      <h3>Entre para reservar</h3>
-      {demo && (
+      <h3>{staff ? "Acessar com e-mail" : "Entre para reservar"}</h3>
+      {demo && !staff && (
         <button
           className="demoLogin"
           disabled={busy}
@@ -90,6 +100,29 @@ export function Login({
         <p className="notice" role="alert">
           {error}
         </p>
+      )}
+      {staff && demo && (
+        <div className="tryStaff">
+          <h3>Experimentar a demonstração</h3>
+          {["Profissional", "Dono"].map((label, i) => (
+            <button
+              key={label}
+              type="button"
+              className="demoLogin"
+              disabled={busy}
+              onClick={() =>
+                void login({
+                  email: (i ? "dono" : "alex") + "@agendai.example",
+                  password: "DemoAgenda2026!",
+                })
+              }
+            >
+              <UserRound size={17} />
+              {label}
+              <ArrowRight size={16} />
+            </button>
+          ))}
+        </div>
       )}
     </div>
   );

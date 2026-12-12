@@ -41,6 +41,7 @@ import {
 import { DatePicker } from "./DatePicker";
 import { Header, Hero, Steps, Summary } from "./Layout";
 import { Login } from "./Login";
+import { Staff } from "./Staff";
 
 const defaultSlug = "barbearia-demo";
 const titles = [
@@ -66,7 +67,7 @@ function BookingPage() {
   });
   return (
     <>
-      <Header demo={demo} />
+      <Header demo={demo} staffSlug={slug} />
       <main className="shell">
         {catalog.data ? (
           <Wizard key={slug} slug={slug} catalog={catalog.data} demo={demo} />
@@ -510,6 +511,7 @@ function Confirmation() {
 export function App() {
   return (
     <Routes>
+      <Route path="/painel/:slug" element={<Staff />} />
       <Route path="/agendar/:slug" element={<BookingPage />} />
       <Route path="/agendar/:slug/confirmacao" element={<Confirmation />} />
       <Route

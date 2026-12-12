@@ -9,6 +9,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import { type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import {
   cleanName,
   money,
@@ -17,7 +18,15 @@ import {
   type Catalog,
   type Offering,
 } from "./api";
-export function Header({ demo }: { demo: boolean }) {
+export function Header({
+  demo,
+  staffSlug,
+  children,
+}: {
+  demo: boolean;
+  staffSlug?: string;
+  children?: ReactNode;
+}) {
   return (
     <header className="top">
       <div className="shell mast">
@@ -27,12 +36,18 @@ export function Header({ demo }: { demo: boolean }) {
           </span>
           Agenda<span className="brandAccent">í</span>
         </div>
-        {demo && (
-          <span className="demoTag">
-            <i />
-            Demonstração
-          </span>
-        )}
+        <div className="mastLinks">
+          {demo && (
+            <span className="demoTag">
+              <i />
+              Demonstração
+            </span>
+          )}
+          {staffSlug && (
+            <Link to={"/painel/" + encodeURIComponent(staffSlug)}>Painel</Link>
+          )}
+          {children}
+        </div>
       </div>
     </header>
   );
