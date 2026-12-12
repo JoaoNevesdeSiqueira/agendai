@@ -1,6 +1,6 @@
 # Agendaí
 
-API de agendamento para pequenos negócios. O cliente consulta horários, entra na conta e faz sua reserva. O profissional acompanha a própria agenda e o dono administra as reservas do negócio. [English](README.en.md)
+Agendamento para pequenos negócios. Pelo celular, o cliente escolhe um serviço e um profissional, consulta os horários livres e recebe o número da reserva. O profissional e o dono podem consultar os atendimentos pela API. [English](README.en.md)
 
 ## Experimente
 
@@ -9,6 +9,33 @@ Na raiz do projeto, com Docker e Compose:
 ```sh
 docker compose up --build
 ```
+
+Abra a [barbearia de demonstração](http://127.0.0.1:5173/agendar/barbearia-demo). Selecione **Corte** ou **Corte e barba**, escolha **Alex** e avance até um dia com vagas. Toque em um horário, confira o resumo e escolha **Usar conta de demonstração**. Toque em **Confirmar reserva** para gravar o agendamento. O comprovante mostra o número da reserva, o preço, a data e os horários de início e fim no fuso da barbearia.
+
+Se outra pessoa ocupar o horário, a tela volta à lista atualizada e preserva o serviço e o profissional. Se a conexão falhar durante o envio, o botão **Verificar reserva** procura o agendamento na conta antes de oferecer uma nova tentativa.
+
+## Agendamento pelo celular
+
+<p>
+  <img src="docs/img/servicos.png" width="23%" align="top" alt="Escolha entre corte e corte com barba, com duração e preço">
+  <img src="docs/img/horarios.png" width="23%" align="top" alt="Horários disponíveis de Alex com 9h30 selecionado">
+  <img src="docs/img/revisao.png" width="23%" align="top" alt="Revisão do serviço de corte e barba por R$ 70,00">
+  <img src="docs/img/confirmacao.png" width="23%" align="top" alt="Comprovante do atendimento das 9h30 às 10h30">
+</p>
+
+As telas mostram uma reserva de demonstração, cancelada após o teste.
+
+## Interface e testes no navegador
+
+O diretório `web/` reúne React, TypeScript e Vite. React Router identifica cada negócio pela URL. TanStack Query separa o catálogo e a disponibilidade por negócio, profissional, serviço e data. React Hook Form e Zod validam o login. Os tokens ficam na memória durante o fluxo.
+
+Com a API em execução e o perfil `demo` ativo, use Node 24 e pnpm 11.25.0 na pasta `web/`. Execute `pnpm install --frozen-lockfile` e `pnpm dev`. O proxy usa a API na porta 8080 por padrão. Para usar outra porta, configure `API_ORIGIN` antes de iniciar o Vite.
+
+Execute `pnpm check` para verificar ESLint, Prettier, Vitest e o build de produção. Com a interface e a API de demonstração disponíveis, instale o Chromium com `pnpm exec playwright install chromium` e rode `pnpm e2e`. Os testes emulam um Pixel 7 em outro fuso, verificam a reserva na agenda do profissional e provocam uma disputa real por horário. Cada teste cancela a reserva que criou.
+
+A imagem de capa da barbearia fictícia é uma fotografia de Mork nl, em domínio público, convertida para WebP. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Barbershop_early_20th_century_(Amsterdam).jpg)
+
+## Explore a API
 
 Abra o [Swagger UI](http://localhost:8080/swagger-ui/index.html). Em **GET /api/businesses/{slug}/catalog**, use `barbearia-demo` como slug. Escolha um par de IDs de serviço e profissional na resposta. Em **GET /api/businesses/{slug}/availability**, informe esses IDs e uma data futura no formato `AAAA-MM-DD`. O campo `zoneId` indica o fuso do negócio. Os campos `start` e `end` são instantes UTC.
 

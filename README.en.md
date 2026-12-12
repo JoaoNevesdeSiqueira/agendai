@@ -1,5 +1,7 @@
 # Agendaí
 
+Open the [mobile booking flow](http://127.0.0.1:5173/agendar/barbearia-demo) after starting Compose. Choose a service, professional, date and time. Select **Usar conta de demonstração** and **Confirmar reserva** to receive a booking reference. In `web/`, run `pnpm check` to build and verify the UI and `pnpm e2e` to test against the demo API.
+
 A scheduling API for small service businesses. The API exposes a public catalog and available slots. Customers sign in to book and cancel. Staff can manage appointments within their own professional or business scope. The service accounts for appointment length, weekly shifts, breaks, time off and existing bookings. PostgreSQL enforces non-overlapping appointments for each professional. All sample data is fictional.
 
 Start the demo with `docker compose up --build`. Visit [Swagger UI](http://localhost:8080/swagger-ui/index.html), then request the catalog for `barbearia-demo`. Use a professional and a service from the catalog to request availability for a future date. [Português](README.md)
