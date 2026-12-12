@@ -49,6 +49,186 @@ class BookingApiTest extends ApiIntegrationSupport {
 
   static final String PASSWORD = "DemoAgenda2026!";
   final String appointments = path + "/appointments";
+  final String staffPath = path + "/staff";
+
+  @Test
+  void staffPermissionsApplyToEveryReadAndWrite() throws Exception {
+    String pro = token("alex"), customer = token("cliente"), external = token("outrodono");
+    String agenda = staffPath + "/agenda?date=2098-01-01";
+    assertThat(get(agenda).statusCode()).isEqualTo(401);
+    assertThat(request("GET", agenda, customer, null).statusCode()).isEqualTo(403);
+    assertThat(request("GET", agenda, external, null).statusCode()).isEqualTo(404);
+    for (String user : List.of(customer, pro)) {
+      assertThat(
+              request("GET", staffPath + "/report?from=2025-01-01&to=2025-01-02", user, null)
+                  .statusCode())
+          .isEqualTo(403);
+      assertThat(request("GET", staffPath + "/settings", user, null).statusCode()).isEqualTo(403);
+      assertThat(
+              request(
+                      "POST",
+                      staffPath + "/services",
+                      user,
+                      Map.of(
+                          "name", "Test", "minutes", 15, "price", 10, "professionals", List.of(1)))
+                  .statusCode())
+          .isEqualTo(403);
+    }
+  }
+
+  @Test
+  void reportsUseLocalMidnightHistoricalPricesAndFinalOutcomes() throws Exception {
+    var owner = token("dono");
+    db.sql(
+            """
+      INSERT INTO appointment(business_id,professional_id,service_id,customer_ref,starts_at,ends_at,booked_price,status)
+      SELECT 1,1,v.service,id,v.start_time,v.start_time+interval '30 minutes',v.price,v.status
+      FROM app_account CROSS JOIN (VALUES
+        (1,timestamptz '2024-01-10 02:30Z',999,'completed'),
+        (1,timestamptz '2024-01-10 03:00Z',31.25,'completed'),
+        (1,timestamptz '2024-01-10 04:00Z',999,'no_show'),
+        (2,timestamptz '2024-01-10 05:00Z',999,'cancelled'),
+        (1,timestamptz '2024-01-10 06:00Z',999,'confirmed'),
+        (2,timestamptz '2024-01-11 18:00Z',64.50,'completed'),
+        (1,timestamptz '2024-01-12 02:30Z',31.25,'completed'),
+        (1,timestamptz '2024-01-12 03:00Z',999,'completed')
+      ) v(service,start_time,price,status) WHERE email='cliente@agendai.example'
+      """)
+        .update();
+    var url = staffPath + "/report?from=2024-01-10&to=";
+    var result = request("GET", url + "2024-01-11", owner, null);
+    assertThat(result.statusCode()).isEqualTo(200);
+    var report = json.readTree(result.body());
+    assertThat(report.get("revenue").decimalValue()).isEqualByComparingTo("127.00");
+    assertThat(report.get("absenceRate").asDouble()).isEqualTo(25);
+    assertThat(report.get("completed").asInt()).isEqualTo(3);
+    assertThat(report.get("services").get(0).get("count").asInt()).isEqualTo(2);
+    assertThat(report.get("days").get(1).get("revenue").decimalValue())
+        .isEqualByComparingTo("95.75");
+    assertThat(request("GET", url + "2024-01-09", owner, null).statusCode()).isEqualTo(400);
+    assertThat(request("GET", url + "2026-01-01", owner, null).statusCode()).isEqualTo(400);
+    var empty =
+        json.readTree(
+            request("GET", staffPath + "/report?from=2024-02-01&to=2024-02-01", owner, null)
+                .body());
+    assertThat(empty.get("absenceRate").asDouble()).isZero();
+    assertThat(empty.get("services").size()).isZero();
+    var day = staffPath + "/agenda?date=2024-01-10";
+    assertThat(json.readTree(request("GET", day, token("sam"), null).body()).get("visits").size())
+        .isZero();
+    assertThat(json.readTree(request("GET", day, token("alex"), null).body()).get("visits").size())
+        .isEqualTo(4);
+    var week = json.readTree(request("GET", day + "&week=true", owner, null).body());
+    assertThat(week.get("from").asString()).isEqualTo("2024-01-08");
+    assertThat(week.get("to").asString()).isEqualTo("2024-01-14");
+    assertThat(week.get("visits").size()).isEqualTo(8);
+  }
+
+  @Test
+  void registrationPublishesAnOfferingWithBreaksAndLeave() throws Exception {
+    String owner = token("dono");
+    var body =
+        Map.of(
+            "name",
+            "Lee",
+            "email",
+            "lee@agendai.example",
+            "password",
+            PASSWORD,
+            "services",
+            List.of(1));
+    var response = request("POST", staffPath + "/professionals", owner, body);
+    assertThat(response.statusCode()).isEqualTo(201);
+    long pro = Long.parseLong(response.body());
+    assertThat(login("lee").get("role").asString()).isEqualTo("professional");
+    assertThat(request("POST", staffPath + "/professionals", owner, body).statusCode())
+        .isEqualTo(409);
+    var service =
+        request(
+            "POST",
+            staffPath + "/services",
+            owner,
+            Map.of("name", "Beard", "minutes", 30, "price", 25, "professionals", List.of(pro)));
+    assertThat(service.statusCode()).isEqualTo(201);
+    long id = Long.parseLong(service.body());
+    var shift = Map.of("opens", "09:00", "closes", "09:30");
+    var hours = staffPath + "/hours";
+    assertThat(
+            request(
+                    "PUT",
+                    hours,
+                    owner,
+                    Map.of(
+                        "professionalId",
+                        pro,
+                        "weekdays",
+                        List.of(1),
+                        "shifts",
+                        List.of(shift, shift)))
+                .statusCode())
+        .isEqualTo(400);
+    assertThat(
+            request(
+                    "PUT",
+                    hours,
+                    owner,
+                    Map.of(
+                        "professionalId",
+                        pro,
+                        "weekdays",
+                        List.of(1),
+                        "shifts",
+                        List.of(shift, Map.of("opens", "11:00", "closes", "11:30"))))
+                .statusCode())
+        .isEqualTo(200);
+    var slots = path + "/availability?date=2099-01-05&professionalId=" + pro + "&serviceId=" + id;
+    assertThat(json.readTree(get(slots).body()).get("slots").size()).isEqualTo(2);
+    assertThat(
+            request(
+                    "POST",
+                    staffPath + "/time-off",
+                    owner,
+                    Map.of("professionalId", pro, "from", "2099-01-05", "to", "2099-01-05"))
+                .statusCode())
+        .isEqualTo(201);
+    assertThat(json.readTree(get(slots).body()).get("slots").size()).isZero();
+    var settings = request("GET", staffPath + "/settings", owner, null);
+    assertThat(settings.statusCode()).isEqualTo(200);
+    assertThat(settings.body()).contains("Lee", "Beard", "2099-01-05");
+    db.sql("DELETE FROM time_off WHERE professional_id=?").param(pro).update();
+    db.sql("DELETE FROM working_period WHERE professional_id=?").param(pro).update();
+    db.sql("DELETE FROM offering WHERE professional_id=?").param(pro).update();
+    db.sql("DELETE FROM service WHERE id=?").param(id).update();
+    db.sql("DELETE FROM app_account WHERE professional_id=?").param(pro).update();
+    db.sql("DELETE FROM professional WHERE id=?").param(pro).update();
+  }
+
+  @Test
+  void changedHoursAndLeaveCannotDisplaceReservations() throws Exception {
+    String owner = token("dono");
+    createdId(token("cliente"), "2099-03-02T12:00:00Z");
+    assertThat(
+            request(
+                    "POST",
+                    staffPath + "/time-off",
+                    owner,
+                    Map.of("professionalId", 1, "from", "2099-03-02", "to", "2099-03-02"))
+                .statusCode())
+        .isEqualTo(409);
+    assertThat(
+            request(
+                    "PUT",
+                    staffPath + "/hours",
+                    owner,
+                    Map.of("professionalId", 1, "weekdays", List.of(1), "shifts", List.of()))
+                .statusCode())
+        .isEqualTo(409);
+    assertThat(
+            db.sql("SELECT count(*) FROM working_period WHERE professional_id=1 AND weekday=1")
+                .query(Integer.class)
+                .single())
+        .isEqualTo(2);
+  }
 
   @BeforeAll
   static void additionalAccounts(@Autowired JdbcClient db) {

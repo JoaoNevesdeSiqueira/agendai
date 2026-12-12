@@ -58,7 +58,7 @@
         <executions>
           <execution><goals><goal>prepare-agent</goal></goals></execution>
           <execution><id>coverage</id><phase>verify</phase><goals><goal>report</goal><goal>check</goal></goals>
-            <configuration><rules><rule><element>CLASS</element><includes><include>br.dev.agendai.scheduling.SlotCalculator</include><include>br.dev.agendai.scheduling.AvailabilityService</include><include>br.dev.agendai.booking.BookingService</include><include>br.dev.agendai.auth.AuthService</include></includes>
+            <configuration><rules><rule><element>CLASS</element><includes><include>br.dev.agendai.scheduling.SlotCalculator</include><include>br.dev.agendai.scheduling.AvailabilityService</include><include>br.dev.agendai.booking.BookingService</include><include>br.dev.agendai.auth.AuthService</include><include>br.dev.agendai.staff.*Service</include></includes>
               <limits><limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>0.70</minimum></limit></limits>
             </rule></rules></configuration>
           </execution>
