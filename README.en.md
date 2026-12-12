@@ -1,5 +1,9 @@
 # Agendaí
 
+[Local verification](docs/VALIDACAO.md) · [Deployment guide](docs/PUBLICACAO.md) · [Changelog](CHANGELOG.md)
+
+The local `demo` profile supports all three roles. The portfolio `showcase` profile requires a signing key, disables Swagger and blocks changes to staff, services, working hours and leave. Only use fictional data in an isolated database. All demo visitors share accounts and bookings.
+
 The [staff dashboard](http://127.0.0.1:5173/painel/barbearia-demo) includes two demo accounts. Select **Profissional** to manage your own appointments by day or week. Select **Dono** for the team schedule, service and staff registration, working hours, breaks and days off. **Relatórios** shows revenue from completed visits at their original booking prices, top services by volume and the no-show rate. Only completed visits and no-shows enter the rate. Dates use the business time zone. [Dashboard screenshot](docs/img/relatorios.png)
 
 Open the [mobile booking flow](http://127.0.0.1:5173/agendar/barbearia-demo) after starting Compose. Choose a service, professional, date and time. Select **Usar conta de demonstração** and **Confirmar reserva** to receive a booking reference. In `web/`, run `pnpm check` to build and verify the UI and `pnpm e2e` to test against the demo API.

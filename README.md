@@ -1,13 +1,20 @@
 # Agendaí
 
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-275940)](LICENSE)
+[![Java 25](https://img.shields.io/badge/Java-25-315263)](api/pom.xml)
+[![React 19](https://img.shields.io/badge/React-19-185c70)](web/package.json)
+[![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-336791)](compose.yaml)
+
 Agendamento para pequenos negócios. Pelo celular, o cliente escolhe serviço, profissional e horário. A equipe acompanha a agenda e registra atendimentos. O dono gerencia o expediente e acompanha o faturamento. [English](README.en.md)
+
+[Resultados locais](docs/VALIDACAO.md) · [Publicação da vitrine](docs/PUBLICACAO.md) · [Histórico](CHANGELOG.md) · [Workflow API](.github/workflows/api.yml) · [Workflow Web](.github/workflows/web.yml)
 
 ## Experimente
 
-Na raiz do projeto, com Docker e Compose:
+Com Docker e Compose, execute na raiz do projeto.
 
 ```sh
-docker compose up --build
+docker compose up --build --wait
 ```
 
 Abra a [barbearia de demonstração](http://127.0.0.1:5173/agendar/barbearia-demo). Selecione **Corte** ou **Corte e barba**, escolha **Alex** e avance até um dia com vagas. Toque em um horário, confira o resumo e escolha **Usar conta de demonstração**. Toque em **Confirmar reserva** para gravar o agendamento. O comprovante mostra o número da reserva, o preço, a data e os horários de início e fim no fuso da barbearia.
@@ -102,17 +109,47 @@ O cancelamento de uma reserva agendada ou confirmada exige antecedência de duas
 
 O login devolve um JWT de acesso com validade de 15 minutos e um token de renovação válido por sete dias. Envie `{"refreshToken":"<token recebido>"}` em **POST /api/auth/refresh** e guarde o novo par. Cada renovação consome o token anterior na mesma transação. As senhas são armazenadas com BCrypt e o banco guarda apenas o hash SHA-256 dos tokens de renovação.
 
-Em ambientes fora da demonstração, configure `JWT_SECRET_BASE64` com pelo menos 32 bytes aleatórios codificados em Base64. Na demo, uma chave temporária é gerada na inicialização quando a variável fica vazia. Nesse caso, reiniciar a aplicação invalida os JWTs de acesso emitidos anteriormente.
+O perfil local `demo` gera uma chave temporária se `JWT_SECRET_BASE64` estiver vazia. Nesse caso, reiniciar a aplicação invalida os JWTs de acesso emitidos anteriormente. O perfil `showcase` e ambientes sem perfil de demonstração exigem pelo menos 32 bytes aleatórios codificados em Base64.
+
+## Demonstração pública
+
+A configuração de [publicação](docs/PUBLICACAO.md) usa o perfil `showcase`. Os usuários fictícios compartilham as reservas. A vitrine mantém o fluxo do cliente, a agenda e os relatórios. A API bloqueia alterações de cadastros e o Swagger fica desabilitado. Use um banco exclusivo para a demonstração. A versão local oferece os três perfis completos.
 
 ## Como funciona
 
 ```mermaid
 flowchart LR
-  Client[Cliente] -->|HTTP GET| API[Spring MVC]
-  API --> Service[AvailabilityService]
-  Service -->|catálogo, turnos e bloqueios| DB[(PostgreSQL)]
-  Service --> Calculator[SlotCalculator]
-  Calculator -->|intervalos livres| API
+  Client[Cliente] --> UI[React e TypeScript]
+  Team[Profissional e dono] --> UI
+  UI -->|/api| Proxy[NGINX ou Netlify]
+  Proxy --> API[Spring MVC e Security]
+  API --> Auth[Autenticação e renovação]
+  API --> Availability[Disponibilidade]
+  API --> Bookings[Reservas]
+  API --> Staff[Agenda e gestão]
+  Bookings --> Availability
+  Availability --> Calculator[SlotCalculator]
+  Availability --> DB[(PostgreSQL)]
+  Bookings --> DB
+  Staff --> DB
+  Auth --> DB
+```
+
+O frontend React 19 usa TypeScript para representar os contratos da API. O TanStack Query isola a disponibilidade por negócio, profissional, serviço e data. No backend, Java 25 e Spring Boot concentram autenticação e transações. As consultas usam `JdbcClient` para deixar visíveis os filtros, bloqueios e agregações SQL. O Flyway versiona as tabelas e a carga de dados fictícios.
+
+```mermaid
+erDiagram
+  BUSINESS ||--o{ PROFESSIONAL : emprega
+  BUSINESS ||--o{ SERVICE : oferece
+  PROFESSIONAL ||--o{ WORKING_PERIOD : trabalha
+  PROFESSIONAL ||--o{ TIME_OFF : pausa
+  PROFESSIONAL ||--o{ OFFERING : atende
+  SERVICE ||--o{ OFFERING : integra
+  OFFERING ||--o{ APPOINTMENT : reserva
+  APP_ACCOUNT ||--o{ REFRESH_SESSION : renova
+  APP_ACCOUNT o|--o{ APPOINTMENT : solicita
+  BUSINESS o|--o{ APP_ACCOUNT : vincula
+  PROFESSIONAL o|--o| APP_ACCOUNT : acessa
 ```
 
 Um negócio tem profissionais e serviços. A tabela `offering` indica quais serviços cada profissional oferece naquele negócio. A disponibilidade é calculada em uma transação de leitura com snapshot consistente. O início avança de 15 em 15 minutos a partir da abertura de cada turno. O atendimento inteiro precisa caber no turno. Folgas e reservas que ocupam horário retiram todos os intervalos sobrepostos. Reservas canceladas liberam o período.
@@ -142,6 +179,16 @@ Por padrão os testes de integração iniciam PostgreSQL 18.7 com Testcontainers
 Os três testes de regra cobrem duração, passagem pelo almoço, intervalos adjacentes e remoção de horários passados. Quatro testes de integração exercitam HTTP, catálogo, Swagger, limites de expediente, folga, cancelamento e concorrência. No teste de disputa, duas conexões tentam gravar o mesmo intervalo. O teste observa a espera pela primeira transação, confirma essa transação e verifica o código PostgreSQL `23P01` para a segunda. Por fim, conta exatamente uma reserva gravada.
 
 Os testes HTTP do segundo marco verificam também login, expiração e renovação, isolamento de clientes, profissionais e negócios, prazo de cancelamento e transições de estado. Na disputa entre dois clientes pelo mesmo horário, a suíte exige uma resposta 201, uma resposta 409 e uma única reserva ativa no PostgreSQL.
+
+O [relatório de validação](docs/VALIDACAO.md) detalha o ambiente, os testes dos painéis, a cobertura por classe e os pontos ainda dependentes do Docker e da hospedagem.
+
+## Decisões e próximos passos
+
+- **Concorrência.** A API bloqueia a linha do profissional e recalcula a vaga antes de inserir. A restrição no PostgreSQL protege inclusive escritas fora da API. Reservas simultâneas do mesmo profissional esperam entre si, mesmo em datas diferentes.
+- **Sessão.** Manter os tokens em memória evita persistência no navegador. Ao recarregar o painel, o usuário precisa entrar novamente.
+- **Relatórios.** Agregar pelo preço contratado preserva o histórico. O valor mede serviços concluídos e não comprova entrada de dinheiro.
+
+As próximas melhorias propostas são usar uma chave de idempotência na criação de reservas e isolar os dados de cada visitante da vitrine.
 
 ## Autor
 
