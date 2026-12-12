@@ -23,6 +23,8 @@ jobs:
         working-directory: .
       - run: curl --fail --silent --retry 40 --retry-all-errors --retry-delay 2 http://127.0.0.1:5173/api/businesses/barbearia-demo/catalog
       - run: pnpm e2e
+        env:
+          E2E_DISPOSABLE_DB: 'true'
       - if: always()
         run: docker compose down -v
         working-directory: .
