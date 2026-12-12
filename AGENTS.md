@@ -9,3 +9,4 @@ A API atende o agendamento público e os painéis do profissional e do dono. Ant
 - Use banco de teste separado. Com Docker disponível, o teste de integração cria seu próprio PostgreSQL com Testcontainers.
 - Para testar os cadastros pelo navegador, use `E2E_DISPOSABLE_DB=true` apenas com a API apontando para um banco descartável. Esse cenário grava novos cadastros.
 - Para a vitrine, use o perfil `showcase` e uma chave JWT própria. Em `web/`, configure `PUBLIC_API_ORIGIN` e rode `pnpm run build:netlify`. Com a vitrine de teste disponível, defina `E2E_SHOWCASE=true` e execute `pnpm exec playwright test tests/showcase.spec.ts`. Consulte `docs/PUBLICACAO.md`.
+- Para a demonstração do GitHub Pages, rode `pnpm run build:pages` em `web/`. O teste de navegador usa `E2E_PAGES=true` e `WEB_ORIGIN` com a URL completa, incluindo a barra final. Rode `pnpm exec playwright test tests/pages.spec.ts`.

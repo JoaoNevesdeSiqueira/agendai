@@ -1,5 +1,13 @@
 # Publicação da demonstração do Agendaí
 
+## GitHub Pages em uso
+
+A [demonstração publicada](https://joaonevesdesiqueira.github.io/agendai/) usa a branch `gh-pages`, a raiz da branch como pasta de publicação e HTTPS. O build específico usa rotas por fragmento para abrir links diretos e guarda as reservas fictícias no navegador. Apenas esse build inclui o simulador. Nenhuma credencial ou conexão ao banco é necessária.
+
+Para gerar os arquivos, rode `pnpm install --frozen-lockfile` e `pnpm run build:pages` em `web/`. Publique o conteúdo de `web/dist/pages/` na raiz da branch `gh-pages` junto com um arquivo vazio `.nojekyll`. O caminho base é `/agendai/`. Se mudar o nome do repositório, ajuste o comando no `package.json`. O build normal limpa a pasta `dist`, portanto gere o pacote do Pages por último.
+
+## Alternativa com servidor e banco
+
 Este guia prepara uma vitrine de portfólio com dados fictícios. A conta do cliente é compartilhada e a equipe consegue alterar as reservas dessa conta. Qualquer visitante pode agir sobre reservas de demonstração. Use uma base exclusiva, sem dados pessoais, senhas reais de clientes ou acesso a outro ambiente.
 
 ## 1. Validar antes de publicar

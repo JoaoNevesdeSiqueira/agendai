@@ -1,5 +1,19 @@
 # Validação local da versão 1.0.0
 
+## Teste complementar da demonstração publicada
+
+Em 11/12/2026 o [deploy do GitHub Pages](https://github.com/JoaoNevesdeSiqueira/agendai/actions/runs/48921873996) foi concluído. O Playwright abriu a URL pública e testou reserva, recarga do comprovante, confirmação pelo profissional, cancelamento pelo dono, agenda semanal e relatório. O teste também verifica que o modo Pages não envia requisições à API. Para reproduzir em PowerShell a partir de `web/`, com as dependências instaladas, use:
+
+```powershell
+pnpm exec playwright install chromium
+$env:WEB_ORIGIN = 'https://joaonevesdesiqueira.github.io/agendai/'
+$env:E2E_PAGES = 'true'
+pnpm exec playwright test tests/pages.spec.ts
+Remove-Item Env:WEB_ORIGIN, Env:E2E_PAGES
+```
+
+## Aplicação completa
+
 Em 11/12/2026, uma cópia limpa de `git archive 56ca96a` passou nas verificações abaixo. A cópia continha apenas arquivos versionados. A instalação web usou o lockfile e o cache local de pacotes. O Maven Wrapper usou o repositório de dependências local. O banco de teste foi criado vazio e os cenários usaram esquemas separados da demonstração do usuário.
 
 | Camada | Evidência local |

@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## Demonstração no GitHub Pages · 11/12/2026
+
+- Interface com dados fictícios isolados no navegador e acesso à agenda pelo comprovante.
+- Teste do fluxo completo na URL pública, incluindo troca de perfil e cancelamento.
+
 ## 1.0.0 · 11/12/2026
 
 Primeira versão local do Agendaí para demonstração de portfólio.

@@ -1,5 +1,7 @@
 # Agendaí
 
+**[Experimentar o agendamento](https://joaonevesdesiqueira.github.io/agendai/)** · [Abrir painel da equipe](https://joaonevesdesiqueira.github.io/agendai/#/painel/barbearia-demo)
+
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-275940)](LICENSE)
 [![Java 25](https://img.shields.io/badge/Java-25-315263)](api/pom.xml)
 [![React 19](https://img.shields.io/badge/React-19-185c70)](web/package.json)
@@ -9,7 +11,13 @@ Agendamento para pequenos negócios. Pelo celular, o cliente escolhe serviço, p
 
 [Resultados locais](docs/VALIDACAO.md) · [Publicação da vitrine](docs/PUBLICACAO.md) · [Histórico](CHANGELOG.md) · [Modelo de CI da API](ci/api.yml) · [Modelo de CI da web](ci/web.yml)
 
-## Experimente
+## Experimente no navegador
+
+Na [demonstração interativa](https://joaonevesdesiqueira.github.io/agendai/), escolha um serviço, Alex e um horário futuro. Use a conta de demonstração e confirme. No comprovante, toque em **Ver na agenda da equipe** e entre como **Profissional** para encontrar a reserva. Para consultar o faturamento, use **Sair**, escolha **Dono** e abra **Relatórios**.
+
+A versão do GitHub Pages usa a interface React com [dados fictícios no navegador](web/src/pages.ts). Cada visitante tem sua própria agenda de teste. A API Java, o PostgreSQL, a autenticação e as regras de concorrência podem ser testados na instalação completa abaixo.
+
+## Executar a aplicação completa
 
 Com Docker e Compose, execute na raiz do projeto.
 
@@ -111,7 +119,7 @@ O login devolve um JWT de acesso com validade de 15 minutos e um token de renova
 
 O perfil local `demo` gera uma chave temporária se `JWT_SECRET_BASE64` estiver vazia. Nesse caso, reiniciar a aplicação invalida os JWTs de acesso emitidos anteriormente. O perfil `showcase` e ambientes sem perfil de demonstração exigem pelo menos 32 bytes aleatórios codificados em Base64.
 
-## Demonstração pública
+## Hospedagem opcional da API
 
 A configuração de [publicação](docs/PUBLICACAO.md) usa o perfil `showcase`. Os usuários fictícios compartilham as reservas. A vitrine mantém o fluxo do cliente, a agenda e os relatórios. A API bloqueia alterações de cadastros e o Swagger fica desabilitado. Use um banco exclusivo para a demonstração. A versão local oferece os três perfis completos.
 
