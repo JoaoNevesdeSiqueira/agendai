@@ -20,3 +20,4 @@ jobs:
         with:
           name: api-coverage
           path: api/target/site/jacoco/
+          if-no-files-found: error
