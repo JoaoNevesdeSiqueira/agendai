@@ -1,6 +1,6 @@
 # Agendaí
 
-Agendamento para pequenos negócios. Pelo celular, o cliente escolhe um serviço e um profissional, consulta os horários livres e recebe o número da reserva. O profissional e o dono podem consultar os atendimentos pela API. [English](README.en.md)
+Agendamento para pequenos negócios. Pelo celular, o cliente escolhe serviço, profissional e horário. A equipe acompanha a agenda e registra atendimentos. O dono gerencia o expediente e acompanha o faturamento. [English](README.en.md)
 
 ## Experimente
 
@@ -25,13 +25,45 @@ Se outra pessoa ocupar o horário, a tela volta à lista atualizada e preserva o
 
 As telas mostram uma reserva de demonstração, cancelada após o teste.
 
+## Painel da equipe
+
+Abra o [painel local](http://127.0.0.1:5173/painel/barbearia-demo) ou toque em **Painel** no topo da página de agendamento. Escolha uma conta de demonstração. Use **Sair** para trocar de perfil.
+
+- **Profissional** vê apenas as próprias reservas. Selecione **Dia** ou **Semana**, navegue pelas setas ou escolha uma data. A semana vai de segunda a domingo. Toque em um dia da semana para abrir sua agenda diária.
+- **Dono** vê as reservas de toda a equipe. Em **Cadastros**, crie serviços com duração e preço, vincule profissionais a serviços e defina expediente, pausa e folgas. Um novo profissional precisa de expediente para aparecer com horários livres. A alteração substitui os turnos dos dias marcados. Se uma reserva ativa ficar sem cobertura, a API rejeita a mudança inteira.
+
+Em cada reserva, toque na linha para ver detalhes e ações. Confirme antes do início. Depois do fim, um atendimento confirmado pode ser concluído. A partir do início, uma reserva aberta pode ser marcada como falta. Para cancelar, respeite a antecedência definida pelo negócio. Cada alteração exige confirmação.
+
+<p>
+  <img src="docs/img/agenda.png" width="30%" align="top" alt="Agenda do profissional em um celular">
+  <img src="docs/img/relatorios.png" width="68%" align="top" alt="Painel do dono com faturamento diário, atendimentos concluídos, taxa de faltas e ranking de serviços">
+</p>
+
+### Como conferir os relatórios
+
+Em **Relatórios**, escolha 7 ou 30 dias ou informe duas datas e toque em **Aplicar**. O intervalo aceita até 366 dias, incluindo as duas datas. A data de início do atendimento no fuso do negócio determina em qual dia ele entra. O histórico fictício é carregado uma vez pelo perfil de demonstração, apenas para horários encerrados. Para rever dados antigos, ajuste o intervalo.
+
+O [exemplo no celular](docs/img/relatorios-mobile.png) mostra o período de 5 a 11 de dezembro de 2026 na base local.
+
+| Indicador | Cálculo com dados da demonstração |
+| --- | --- |
+| Faturamento bruto | 10 cortes com barba × R$ 70,00 + 9 cortes × R$ 45,00 = **R$ 1.105,00**. Só entram atendimentos concluídos, pelo preço gravado na reserva. |
+| Mais vendidos | Corte e barba ocupa o primeiro lugar por quantidade, com 10 dos 19 atendimentos concluídos. |
+| Taxa de faltas | 3 faltas ÷ (19 concluídos + 3 faltas) × 100 = **13,64%**. Sem resultados, o painel mostra 0% e indica que não há registros. |
+
+Reservas agendadas, confirmadas e canceladas ficam fora dos três cálculos. O faturamento representa serviços prestados. O sistema não controla pagamentos. Toque nas barras para consultar valores ou abra **Ver valores por dia** para ler a tabela.
+
+Na API, use o prefixo `/api/businesses/{slug}/staff` com o token da equipe. A consulta `GET /agenda?date=2026-12-11&week=true` retorna a semana da data informada. Somente o dono acessa `GET /report?from=2026-12-05&to=2026-12-11`, `GET /settings`, `POST /services`, `POST /professionals`, `PUT /hours` e `POST /time-off`.
+
 ## Interface e testes no navegador
 
 O diretório `web/` reúne React, TypeScript e Vite. React Router identifica cada negócio pela URL. TanStack Query separa o catálogo e a disponibilidade por negócio, profissional, serviço e data. React Hook Form e Zod validam o login. Os tokens ficam na memória durante o fluxo.
 
 Com a API em execução e o perfil `demo` ativo, use Node 24 e pnpm 11.25.0 na pasta `web/`. Execute `pnpm install --frozen-lockfile` e `pnpm dev`. O proxy usa a API na porta 8080 por padrão. Para usar outra porta, configure `API_ORIGIN` antes de iniciar o Vite.
 
-Execute `pnpm check` para verificar ESLint, Prettier, Vitest e o build de produção. Com a interface e a API de demonstração disponíveis, instale o Chromium com `pnpm exec playwright install chromium` e rode `pnpm e2e`. Os testes emulam um Pixel 7 em outro fuso, verificam a reserva na agenda do profissional e provocam uma disputa real por horário. Cada teste cancela a reserva que criou.
+Execute `pnpm check` para verificar ESLint, Prettier, Vitest e o build de produção. Com a interface e a API de demonstração disponíveis, instale o Chromium com `pnpm exec playwright install chromium` e rode `pnpm e2e`. Os testes emulam um Pixel 7 em outro fuso, verificam a reserva na agenda do profissional, provocam uma disputa por horário e comparam os relatórios com as reservas da equipe. Cada teste cancela a reserva que criou.
+
+Em uma instalação de teste com banco descartável e dados iniciais, defina `E2E_DISPOSABLE_DB=true` antes de `pnpm e2e` para incluir o quinto cenário. Ele cria profissional, conta, serviço, expediente e folga e verifica os horários públicos. Esses cadastros ficam no banco de teste. O workflow Web habilita esse cenário na pilha temporária do Compose.
 
 A imagem de capa da barbearia fictícia é uma fotografia de Mork nl, em domínio público, convertida para WebP. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Barbershop_early_20th_century_(Amsterdam).jpg)
 
@@ -56,7 +88,7 @@ As três contas abaixo são fictícias, compartilham a senha `DemoAgenda2026!` e
 | --- | --- |
 | `cliente@agendai.example` | Cria reservas em nome próprio e consulta ou cancela as suas. |
 | `alex@agendai.example` | Consulta, cancela e atualiza atendimentos atribuídos a Alex. |
-| `dono@agendai.example` | Consulta, cancela e atualiza os atendimentos de toda a barbearia. |
+| `dono@agendai.example` | Gerencia a agenda de toda a equipe, os cadastros e os relatórios da barbearia. |
 
 Para testar outro papel, use o login da conta correspondente e troque o token em **Authorize**. Um usuário sem sessão recebe **401**. Uma operação indisponível para seu papel recebe **403**. Consultar uma reserva fora da agenda autorizada recebe **404**.
 
