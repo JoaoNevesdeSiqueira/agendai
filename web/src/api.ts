@@ -6,7 +6,12 @@ export type Offering = {
   professionalId: number;
   professionalName: string;
 };
-export type Catalog = { name: string; zoneId: string; offerings: Offering[] };
+export type Catalog = {
+  name: string;
+  zoneId: string;
+  offerings: Offering[];
+  showcase?: boolean;
+};
 export type Slot = { start: string; end: string };
 export type Availability = { date: string; zoneId: string; slots: Slot[] };
 export type Session = {

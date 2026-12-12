@@ -77,7 +77,12 @@ function Workspace({ slug }: { slug: string }) {
             ) : !catalog.data ? (
               <p role="status">Carregando…</p>
             ) : (
-              <Login staff demo={demo} onLogin={setLogin} />
+              <Login
+                staff
+                demo={demo}
+                showcase={catalog.data.showcase}
+                onLogin={setLogin}
+              />
             )}
           </section>
         </main>
@@ -96,9 +101,9 @@ function Workspace({ slug }: { slug: string }) {
   );
 }
 const tabs = [
-  ["Agenda", CalendarDays],
-  ["Relatórios", ChartNoAxesCombined],
-  ["Cadastros", SlidersHorizontal],
+  ["Agenda", CalendarDays, true],
+  ["Relatórios", ChartNoAxesCombined, true],
+  ["Cadastros", SlidersHorizontal, false],
 ] as const;
 function Dashboard({
   catalog,
@@ -146,16 +151,21 @@ function Dashboard({
         </div>
         {owner && (
           <nav aria-label="Painel">
-            {tabs.map(([title, Icon], i) => (
-              <button
-                key={title}
-                aria-current={tab === i ? "page" : undefined}
-                onClick={() => setTab(i)}
-              >
-                <Icon size={18} />
-                {title}
-              </button>
-            ))}
+            {tabs
+              .filter(
+                ([, , visibleInShowcase]) =>
+                  !catalog.showcase || visibleInShowcase,
+              )
+              .map(([title, Icon], i) => (
+                <button
+                  key={title}
+                  aria-current={tab === i ? "page" : undefined}
+                  onClick={() => setTab(i)}
+                >
+                  <Icon size={18} />
+                  {title}
+                </button>
+              ))}
           </nav>
         )}
         {tab === 0 ? (

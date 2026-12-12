@@ -33,7 +33,7 @@ class SecurityConfig {
   @Bean
   SecretKey signingKey(@Value("${JWT_SECRET_BASE64:}") String configured, Environment env) {
     byte[] bytes;
-    if (configured.isBlank() && env.acceptsProfiles(Profiles.of("demo"))) {
+    if (configured.isBlank() && env.matchesProfiles("demo & !showcase")) {
       bytes = new byte[32];
       new SecureRandom().nextBytes(bytes);
     } else {
@@ -63,7 +63,7 @@ class SecurityConfig {
   }
 
   @Bean
-  SecurityFilterChain security(HttpSecurity http) throws Exception {
+  SecurityFilterChain security(HttpSecurity http, Environment env) throws Exception {
     var bearerChallenge = new BearerTokenAuthenticationEntryPoint();
     AuthenticationEntryPoint unauthorized =
         (request, response, error) -> {
@@ -80,22 +80,32 @@ class SecurityConfig {
         .exceptionHandling(errors -> errors.authenticationEntryPoint(unauthorized))
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(
-            a ->
-                a.dispatcherTypeMatchers(DispatcherType.ERROR)
-                    .permitAll()
-                    .requestMatchers(
+            a -> {
+              if (env.matchesProfiles("showcase")) {
+                a.requestMatchers(
                         HttpMethod.GET,
-                        "/api/businesses/*/catalog",
-                        "/api/businesses/*/availability",
-                        "/actuator/health",
-                        "/v3/api-docs/**",
-                        "/swagger-ui/**",
-                        "/swagger-ui.html")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/refresh")
-                    .permitAll()
-                    .anyRequest()
-                    .authenticated())
+                        "/api/businesses/*/staff/agenda",
+                        "/api/businesses/*/staff/report")
+                    .authenticated()
+                    .requestMatchers("/api/businesses/*/staff/**")
+                    .denyAll();
+              }
+              a.dispatcherTypeMatchers(DispatcherType.ERROR)
+                  .permitAll()
+                  .requestMatchers(
+                      HttpMethod.GET,
+                      "/api/businesses/*/catalog",
+                      "/api/businesses/*/availability",
+                      "/actuator/health",
+                      "/v3/api-docs/**",
+                      "/swagger-ui/**",
+                      "/swagger-ui.html")
+                  .permitAll()
+                  .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/refresh")
+                  .permitAll()
+                  .anyRequest()
+                  .authenticated();
+            })
         .oauth2ResourceServer(o -> o.authenticationEntryPoint(unauthorized).jwt(j -> {}))
         .build();
   }

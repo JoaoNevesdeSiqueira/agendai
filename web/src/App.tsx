@@ -74,7 +74,10 @@ function BookingPage() {
         ) : catalog.isError ? (
           <div className="statusPanel" role="alert">
             <h1>Catálogo indisponível</h1>
-            <p>Não foi possível carregar os serviços deste negócio.</p>
+            <p>
+              Não foi possível carregar os serviços. Se a demonstração estiver
+              iniciando, aguarde um minuto e tente de novo.
+            </p>
             <button
               className="secondary"
               onClick={() => void catalog.refetch()}
@@ -399,6 +402,7 @@ function Wizard({
               {!session ? (
                 <Login
                   demo={demo}
+                  showcase={catalog.showcase}
                   onLogin={(s) => {
                     setSession(s);
                     setNotice("");

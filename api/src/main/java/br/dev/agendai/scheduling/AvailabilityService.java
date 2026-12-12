@@ -3,6 +3,7 @@ package br.dev.agendai.scheduling;
 import java.math.BigDecimal;
 import java.time.*;
 import java.util.List;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -14,9 +15,12 @@ public class AvailabilityService {
   private final JdbcClient db;
   private final Clock clock;
 
-  AvailabilityService(JdbcClient db, Clock clock) {
+  private final boolean showcase;
+
+  AvailabilityService(JdbcClient db, Clock clock, Environment env) {
     this.db = db;
     this.clock = clock;
+    this.showcase = env.matchesProfiles("showcase");
   }
 
   public record Offering(
@@ -27,7 +31,7 @@ public class AvailabilityService {
       long professionalId,
       String professionalName) {}
 
-  public record Catalog(String name, String zoneId, List<Offering> offerings) {}
+  public record Catalog(String name, String zoneId, List<Offering> offerings, boolean showcase) {}
 
   public record Availability(LocalDate date, String zoneId, List<TimeRange> slots) {}
 
@@ -60,7 +64,7 @@ public class AvailabilityService {
             .param(b.id())
             .query(Offering.class)
             .list();
-    return new Catalog(b.name(), b.zoneId(), offerings);
+    return new Catalog(b.name(), b.zoneId(), offerings, showcase);
   }
 
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)

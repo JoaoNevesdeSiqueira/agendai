@@ -13,10 +13,12 @@ export function Login({
   demo,
   onLogin,
   staff = false,
+  showcase = false,
 }: {
   demo: boolean;
   onLogin: (s: Session) => void;
   staff?: boolean;
+  showcase?: boolean;
 }) {
   const {
     register,
@@ -55,7 +57,14 @@ export function Login({
   }
   return (
     <div className="login">
-      <h3>{staff ? "Acessar com e-mail" : "Entre para reservar"}</h3>
+      {showcase ? (
+        <p className="notice">
+          Demonstração pública com contas e reservas compartilhadas. Use apenas
+          dados fictícios.
+        </p>
+      ) : (
+        <h3>{staff ? "Acessar com e-mail" : "Entre para reservar"}</h3>
+      )}
       {demo && !staff && (
         <button
           className="demoLogin"
@@ -71,31 +80,33 @@ export function Login({
           <ArrowRight size={16} />
         </button>
       )}
-      <form onSubmit={handleSubmit(login)} noValidate>
-        <label>
-          E-mail
-          <input
-            autoComplete="username"
-            type="email"
-            {...register("email")}
-            aria-invalid={!!errors.email}
-          />
-        </label>
-        {errors.email && <p role="alert">{errors.email.message}</p>}
-        <label>
-          Senha
-          <input
-            autoComplete="current-password"
-            type="password"
-            {...register("password")}
-            aria-invalid={!!errors.password}
-          />
-        </label>
-        {errors.password && <p role="alert">{errors.password.message}</p>}
-        <button className="secondary" disabled={busy}>
-          {busy ? "Entrando…" : "Entrar"}
-        </button>
-      </form>
+      {!showcase && (
+        <form onSubmit={handleSubmit(login)} noValidate>
+          <label>
+            E-mail
+            <input
+              autoComplete="username"
+              type="email"
+              {...register("email")}
+              aria-invalid={!!errors.email}
+            />
+          </label>
+          {errors.email && <p role="alert">{errors.email.message}</p>}
+          <label>
+            Senha
+            <input
+              autoComplete="current-password"
+              type="password"
+              {...register("password")}
+              aria-invalid={!!errors.password}
+            />
+          </label>
+          {errors.password && <p role="alert">{errors.password.message}</p>}
+          <button className="secondary" disabled={busy}>
+            {busy ? "Entrando…" : "Entrar"}
+          </button>
+        </form>
+      )}
       {error && (
         <p className="notice" role="alert">
           {error}
