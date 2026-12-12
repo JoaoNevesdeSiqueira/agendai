@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:netlify": "pnpm build && node scripts/netlify.mjs",
+    "build:pages": "tsc --noEmit && vite build --mode pages --base=/agendai/ --outDir dist/pages",
     "lint": "eslint . && prettier --check .",
     "test": "vitest run",
     "e2e": "playwright test",

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useLocation } from "react-router-dom";
 import {
   useQuery,
   QueryClient,
@@ -127,6 +127,7 @@ function Dashboard({
   );
   const [api] = useState(() => staffApi(slug, session, () => logout(true)));
   const props = { api, zone, today: businessDate(new Date(), zone) };
+  const initial = useLocation().state?.date;
   return (
     <QueryClientProvider client={client}>
       <Header demo={slug === "barbearia-demo"}>
@@ -169,7 +170,7 @@ function Dashboard({
           </nav>
         )}
         {tab === 0 ? (
-          <Agenda {...props} owner={owner} />
+          <Agenda {...props} owner={owner} initial={initial} />
         ) : tab === 1 ? (
           <Reports {...props} />
         ) : (

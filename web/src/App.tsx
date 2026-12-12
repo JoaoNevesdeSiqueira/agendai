@@ -508,6 +508,15 @@ function Confirmation() {
         <Link className="primary" replace to={"/agendar/" + slug}>
           Fazer outro agendamento <ArrowRight />
         </Link>
+        {import.meta.env.MODE === "pages" && (
+          <Link
+            className="back"
+            to={"/painel/" + slug}
+            state={{ date: businessDate(new Date(data.start), data.zone) }}
+          >
+            Ver na agenda da equipe
+          </Link>
+        )}
       </main>
     </>
   );

@@ -46,6 +46,10 @@ export class ApiError extends Error {
   }
 }
 export async function request<T>(url: string, init?: RequestInit): Promise<T> {
+  if (import.meta.env.MODE === "pages") {
+    const { demoRequest } = await import("./pages");
+    return demoRequest(url, init) as T;
+  }
   const response = await fetch(url, {
     ...init,
     headers: { Accept: "application/json", ...init?.headers },

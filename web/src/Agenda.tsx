@@ -69,8 +69,11 @@ export function Agenda({
   api,
   owner,
   zone,
-}: PanelProps & { owner: boolean }) {
-  const [date, setDate] = useState(today),
+  initial,
+}: PanelProps & { owner: boolean; initial?: string }) {
+  const [date, setDate] = useState<string>(
+      import.meta.env.MODE === "pages" && initial ? initial : today,
+    ),
     [week, setWeek] = useState(false),
     [open, setOpen] = useState<number>(),
     [pending, setPending] = useState<{ visit: Visit; target: Target }>(),

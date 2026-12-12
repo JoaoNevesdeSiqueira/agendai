@@ -59,8 +59,9 @@ export function Login({
     <div className="login">
       {showcase ? (
         <p className="notice">
-          Demonstração pública com contas e reservas compartilhadas. Use apenas
-          dados fictícios.
+          {import.meta.env.MODE === "pages"
+            ? "Demonstração com dados fictícios. As reservas ficam apenas neste navegador."
+            : "Demonstração pública com contas e reservas compartilhadas. Use apenas dados fictícios."}
         </p>
       ) : (
         <h3>{staff ? "Acessar com e-mail" : "Entre para reservar"}</h3>
