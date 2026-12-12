@@ -54,7 +54,7 @@
         <executions><execution><phase>verify</phase><goals><goal>check</goal></goals></execution></executions>
       </plugin>
       <plugin>
-        <groupId>org.jacoco</groupId><artifactId>jacoco-maven-plugin</artifactId><version>0.8.14</version>
+        <groupId>org.jacoco</groupId><artifactId>jacoco-maven-plugin</artifactId><version>0.8.16</version>
         <executions>
           <execution><goals><goal>prepare-agent</goal></goals></execution>
           <execution><id>coverage</id><phase>verify</phase><goals><goal>report</goal><goal>check</goal></goals>
