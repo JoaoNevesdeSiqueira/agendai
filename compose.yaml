@@ -25,5 +25,11 @@ services:
       JWT_SECRET_BASE64: ${JWT_SECRET_BASE64:-}
       DB_USER: ${DB_USER:-agendai}
       DB_PASSWORD: ${DB_PASSWORD:-agendai_demo}
+  web:
+    build: ./web
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      - api
 volumes:
   database:

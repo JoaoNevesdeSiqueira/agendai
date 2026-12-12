@@ -1,0 +1,28 @@
+name: Web
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: docker compose up -d --build
+        working-directory: .
+      - run: curl --fail --silent --retry 40 --retry-all-errors --retry-delay 2 http://127.0.0.1:5173/api/businesses/barbearia-demo/catalog
+      - run: pnpm e2e
+      - if: always()
+        run: docker compose down -v
+        working-directory: .
