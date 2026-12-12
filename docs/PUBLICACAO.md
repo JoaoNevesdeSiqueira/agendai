@@ -19,6 +19,8 @@ Espere o estado `UP` e o catálogo com a barbearia. Acesse [a agenda](http://127
 
 ## 2. Criar o repositório e verificar a integração contínua
 
+Os modelos em [ci/](../ci/) estão inativos. Para ativar o GitHub Actions com uma conta autorizada a gerenciar workflows, mova os dois arquivos YAML para `.github/workflows/` e envie a alteração.
+
 Os comandos seguintes criam um repositório público e enviam o código. Execute-os apenas quando decidir publicar. Eles pressupõem que o repositório ainda não existe, que não há controle remoto local e que o GitHub CLI está autenticado na conta indicada.
 
 ```powershell

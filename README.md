@@ -7,7 +7,7 @@
 
 Agendamento para pequenos negócios. Pelo celular, o cliente escolhe serviço, profissional e horário. A equipe acompanha a agenda e registra atendimentos. O dono gerencia o expediente e acompanha o faturamento. [English](README.en.md)
 
-[Resultados locais](docs/VALIDACAO.md) · [Publicação da vitrine](docs/PUBLICACAO.md) · [Histórico](CHANGELOG.md) · [Workflow API](.github/workflows/api.yml) · [Workflow Web](.github/workflows/web.yml)
+[Resultados locais](docs/VALIDACAO.md) · [Publicação da vitrine](docs/PUBLICACAO.md) · [Histórico](CHANGELOG.md) · [Modelo de CI da API](ci/api.yml) · [Modelo de CI da web](ci/web.yml)
 
 ## Experimente
 
