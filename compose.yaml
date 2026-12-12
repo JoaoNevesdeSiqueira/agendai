@@ -20,7 +20,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      SPRING_PROFILES_ACTIVE: demo
+      SPRING_PROFILES_ACTIVE: ${AGENDAI_PROFILE:-demo}
       DB_URL: jdbc:postgresql://db:5432/agendai
       JWT_SECRET_BASE64: ${JWT_SECRET_BASE64:-}
       DB_USER: ${DB_USER:-agendai}
@@ -31,5 +31,10 @@ services:
       - "127.0.0.1:5173:80"
     depends_on:
       - api
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/api/businesses/barbearia-demo/catalog"]
+      interval: 4s
+      timeout: 4s
+      retries: 40
 volumes:
   database:

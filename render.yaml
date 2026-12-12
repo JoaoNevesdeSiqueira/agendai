@@ -1,0 +1,23 @@
+# Public portfolio demo only. Use a dedicated empty PostgreSQL database.
+services:
+  - type: web
+    name: agendai-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: ./api
+    autoDeployTrigger: checksPass
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: showcase
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET_BASE64
+        sync: false
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=45 -XX:ActiveProcessorCount=2 -XX:+ExitOnOutOfMemoryError"

@@ -1,12 +1,13 @@
 {
   "name": "agendai-web",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:netlify": "pnpm build && node scripts/netlify.mjs",
     "lint": "eslint . && prettier --check .",
     "test": "vitest run",
     "e2e": "playwright test",
