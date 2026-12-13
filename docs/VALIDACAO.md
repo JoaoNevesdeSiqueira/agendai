@@ -1,15 +1,21 @@
-# Validação local da versão 1.0.0
+# Validação do Agendaí
 
 ## Teste complementar da demonstração publicada
 
-Em 11/12/2026 o [deploy do GitHub Pages](https://github.com/JoaoNevesdeSiqueira/agendai/actions/runs/48921873996) foi concluído. O Playwright abriu a URL pública e testou reserva, recarga do comprovante, confirmação pelo profissional, cancelamento pelo dono, agenda semanal e relatório. O teste também verifica que o modo Pages não envia requisições à API. Para reproduzir em PowerShell a partir de `web/`, com as dependências instaladas, use:
+Em 13/12/2026 o [GitHub Pages publicou a interface conectada](https://github.com/JoaoNevesdeSiqueira/agendai/actions/runs/49181404757). O Render compilou a imagem Docker da API com Java 25, o Flyway validou seis migrações no PostgreSQL do Neon e a verificação de saúde retornou `UP`. O Maven aprovou 20 testes locais, incluindo a validação da origem nas requisições CORS. O frontend passou nos sete testes de unidade, na análise estática e nos builds normal e Pages.
+
+O Playwright emulou um Pixel 7 no fuso de Tóquio e abriu a URL pública. A reserva recebeu HTTP 201 da API do Render. O teste recarregou o comprovante, confirmou a presença como profissional, abriu a semana como dono, cancelou a reserva e consultou o relatório. Outros dois cenários verificaram a simulação sem chamadas à API e o acesso ao simulador pelo painel com a API indisponível.
+
+Para repetir, execute em PowerShell a partir de `web/` com as dependências instaladas. O segundo comando de teste grava e cancela uma reserva compartilhada na base de demonstração.
 
 ```powershell
 pnpm exec playwright install chromium
 $env:WEB_ORIGIN = 'https://joaonevesdesiqueira.github.io/agendai/'
 $env:E2E_PAGES = 'true'
 pnpm exec playwright test tests/pages.spec.ts
-Remove-Item Env:WEB_ORIGIN, Env:E2E_PAGES
+$env:E2E_API_ORIGIN = 'https://agendai-api-jpneves.onrender.com'
+pnpm exec playwright test tests/pages.spec.ts --timeout=150000
+Remove-Item Env:WEB_ORIGIN, Env:E2E_PAGES, Env:E2E_API_ORIGIN
 ```
 
 ## Aplicação completa
@@ -30,7 +36,7 @@ Windows 11 Pro, Ryzen 5 5600, 32 GB de memória, Java Temurin 25.0.5.1, Maven 3.
 
 O cenário da vitrine mediu **1,705 s** entre o início da navegação pela raiz e o comprovante visível na execução da cópia limpa. Um script selecionou corte, profissional, um dia futuro e o primeiro horário disponível, entrou com a conta fictícia, confirmou e cancelou a reserva depois da medição. A API e o banco já estavam no ar. É uma amostra automatizada local. Não mede leitura humana, rede pública ou inicialização a frio.
 
-**Pendente de execução** em ambiente compatível com Docker Engine para Linux. Validar o build dos Dockerfiles, a subida do Compose e o caminho Testcontainers. A máquina desta verificação estava sem Docker Engine e WSL. O CI remoto, os provedores de hospedagem, a navegação em aparelho físico e o tempo observado por uma pessoa na URL pública também permanecem sem validação.
+A validação de 11/12 ocorreu em uma máquina sem Docker Engine e WSL. Ela não cobriu Compose em execução, Testcontainers, CI remoto ou navegação em aparelho físico. O teste publicado de 13/12 cobre a hospedagem com navegador emulado.
 
 ## Cobertura de linhas
 

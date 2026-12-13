@@ -2,11 +2,22 @@
 
 ## GitHub Pages em uso
 
-A [demonstração publicada](https://joaonevesdesiqueira.github.io/agendai/) usa a branch `gh-pages`, a raiz da branch como pasta de publicação e HTTPS. O build específico usa rotas por fragmento para abrir links diretos e guarda as reservas fictícias no navegador. Apenas esse build inclui o simulador. Nenhuma credencial ou conexão ao banco é necessária.
+A [demonstração publicada](https://joaonevesdesiqueira.github.io/agendai/) usa HTTPS e rotas por fragmento. A interface consulta a API do Render com `PUBLIC_WEB_ORIGIN=https://joaonevesdesiqueira.github.io` configurado no servidor. O Spring Boot usa o perfil `showcase` e uma conexão TLS direta ao PostgreSQL do Neon. A publicação no Render é manual pelo repositório público, com a raiz `api`, Dockerfile padrão e verificação em `/actuator/health`.
 
-Para gerar os arquivos, rode `pnpm install --frozen-lockfile` e `pnpm run build:pages` em `web/`. Publique o conteúdo de `web/dist/pages/` na raiz da branch `gh-pages` junto com um arquivo vazio `.nojekyll`. O caminho base é `/agendai/`. Se mudar o nome do repositório, ajuste o comando no `package.json`. O build normal limpa a pasta `dist`, portanto gere o pacote do Pages por último.
+Para gerar os arquivos em `web/`, execute em PowerShell depois dos outros builds, pois o build normal limpa `dist`.
 
-## Alternativa com servidor e banco
+```powershell
+pnpm install --frozen-lockfile
+$env:VITE_API_ORIGIN = 'https://agendai-api-jpneves.onrender.com'
+pnpm run build:pages
+Remove-Item Env:VITE_API_ORIGIN
+```
+
+Publique o conteúdo de `web/dist/pages/` na raiz da branch `gh-pages` junto com um arquivo vazio `.nojekyll`. O caminho base é `/agendai/`. A origem HTTPS é pública. Mantenha senhas e chaves exclusivamente no servidor.
+
+O parâmetro [`?local=1`](https://joaonevesdesiqueira.github.io/agendai/?local=1) antes do fragmento seleciona a simulação no navegador. O mesmo modo é usado em builds Pages sem `VITE_API_ORIGIN`. Se o servidor demorar ou falhar, o visitante pode escolher o simulador. A tela identifica esse modo, que mantém as reservas separadas e não sincroniza dados com a API.
+
+## Como reproduzir a infraestrutura
 
 Este guia prepara uma vitrine de portfólio com dados fictícios. A conta do cliente é compartilhada e a equipe consegue alterar as reservas dessa conta. Qualquer visitante pode agir sobre reservas de demonstração. Use uma base exclusiva, sem dados pessoais, senhas reais de clientes ou acesso a outro ambiente.
 
@@ -76,7 +87,7 @@ $api = Read-Host "Origem https do Render sem barra final"
 
 Os resultados esperados são `UP` e `True`. A vitrine exige a chave, desativa o Swagger e impede os cadastros inclusive pela API. Mantenha o perfil local `demo` restrito ao desenvolvimento. Os históricos fictícios são gravados uma vez na migração inicial.
 
-## 5. Frontend no Netlify
+## 5. Alternativa de frontend no Netlify
 
 Importe o mesmo repositório e a branch `main`. Defina apenas `PUBLIC_API_ORIGIN` com a origem HTTPS real do Render, sem caminho ou credenciais. Confirme os valores de [netlify.toml](../netlify.toml). A base é `web`, o comando é `pnpm run build:netlify` e a publicação usa `dist` relativo à base. O [gerenciador de pacotes](https://docs.netlify.com/build/configure-builds/manage-dependencies/) é selecionado pelo lockfile e pelo campo `packageManager`.
 

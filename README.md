@@ -15,7 +15,9 @@ Agendamento para pequenos negócios. Pelo celular, o cliente escolhe serviço, p
 
 Na [demonstração interativa](https://joaonevesdesiqueira.github.io/agendai/), escolha um serviço, Alex e um horário futuro. Use a conta de demonstração e confirme. No comprovante, toque em **Ver na agenda da equipe** e entre como **Profissional** para encontrar a reserva. Para consultar o faturamento, use **Sair**, escolha **Dono** e abra **Relatórios**.
 
-A versão do GitHub Pages usa a interface React com [dados fictícios no navegador](web/src/pages.ts). Cada visitante tem sua própria agenda de teste. A API Java, o PostgreSQL, a autenticação e as regras de concorrência podem ser testados na instalação completa abaixo.
+A interface React no GitHub Pages consulta a [API Java no Render](https://agendai-api-jpneves.onrender.com/actuator/health) e grava as reservas no PostgreSQL do Neon. **As contas e reservas são compartilhadas. Use apenas dados fictícios.** A edição dos cadastros está bloqueada na demonstração pública.
+
+O servidor gratuito pode levar mais de um minuto para iniciar. Para experimentar imediatamente, abra a [simulação local](https://joaonevesdesiqueira.github.io/agendai/?local=1). Nesse modo, as reservas ficam no navegador e não são enviadas ao servidor.
 
 ## Executar a aplicação completa
 
