@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import jakarta.servlet.DispatcherType;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.List;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,6 +21,8 @@ import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
 @SecurityScheme(
@@ -64,6 +67,17 @@ class SecurityConfig {
 
   @Bean
   SecurityFilterChain security(HttpSecurity http, Environment env) throws Exception {
+    String origin = env.getProperty("PUBLIC_WEB_ORIGIN", "");
+    if (!origin.isBlank()) {
+      var policy = new CorsConfiguration();
+      policy.setAllowedOrigins(List.of(origin));
+      policy.setAllowedMethods(List.of("GET", "POST", "PATCH", "OPTIONS"));
+      policy.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
+      policy.setMaxAge(600L);
+      var source = new UrlBasedCorsConfigurationSource();
+      source.registerCorsConfiguration("/api/**", policy);
+      http.cors(c -> c.configurationSource(source));
+    }
     var bearerChallenge = new BearerTokenAuthenticationEntryPoint();
     AuthenticationEntryPoint unauthorized =
         (request, response, error) -> {

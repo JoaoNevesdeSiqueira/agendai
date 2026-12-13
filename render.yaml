@@ -11,6 +11,8 @@ services:
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: showcase
+      - key: PUBLIC_WEB_ORIGIN
+        value: https://joaonevesdesiqueira.github.io
       - key: DB_URL
         sync: false
       - key: DB_USER

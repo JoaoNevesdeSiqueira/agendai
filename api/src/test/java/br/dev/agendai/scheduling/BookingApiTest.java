@@ -19,6 +19,29 @@ class BookingApiTest extends ApiIntegrationSupport {
   @Autowired JwtEncoder jwtEncoder;
 
   @Test
+  void browserPreflightAllowsOnlyTheConfiguredOrigin() throws Exception {
+    for (String origin : List.of("https://agenda.example", "https://other.example")) {
+      var preflight =
+          HttpRequest.newBuilder(
+                  URI.create("http://127.0.0.1:" + port + path + "/appointments/1/status"))
+              .header("Origin", origin)
+              .header("Access-Control-Request-Method", "PATCH")
+              .header("Access-Control-Request-Headers", "authorization,content-type")
+              .method("OPTIONS", HttpRequest.BodyPublishers.noBody())
+              .build();
+      var result = client.send(preflight, HttpResponse.BodyHandlers.ofString());
+      var allowed = result.headers().firstValue("Access-Control-Allow-Origin");
+      if (origin.equals("https://agenda.example")) {
+        assertThat(result.statusCode()).isEqualTo(200);
+        assertThat(allowed).contains(origin);
+      } else {
+        assertThat(result.statusCode()).isEqualTo(403);
+        assertThat(allowed).isEmpty();
+      }
+    }
+  }
+
+  @Test
   void expiredAccessAndRefreshAreRejected() throws Exception {
     var old = Instant.now().minusSeconds(3600);
     var claims =

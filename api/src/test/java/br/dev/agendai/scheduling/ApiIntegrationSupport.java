@@ -24,6 +24,7 @@ abstract class ApiIntegrationSupport {
 
   @DynamicPropertySource
   static void database(DynamicPropertyRegistry registry) {
+    registry.add("PUBLIC_WEB_ORIGIN", () -> "https://agenda.example");
     String jdbc = System.getenv("TEST_DB_URL");
     String user = System.getenv("TEST_DB_USER");
     String password = System.getenv("TEST_DB_PASSWORD");
