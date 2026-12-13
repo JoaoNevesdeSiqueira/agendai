@@ -36,22 +36,11 @@ Invoke-RestMethod http://127.0.0.1:5173/api/businesses/barbearia-demo/catalog
 
 Espere o estado `UP` e o catálogo com a barbearia. Acesse [a agenda](http://127.0.0.1:5173/agendar/barbearia-demo) e [o painel](http://127.0.0.1:5173/painel/barbearia-demo). Se a inicialização falhar, veja `docker compose logs --tail 100`. Use `docker compose down` para parar mantendo o volume. As verificações detalhadas estão em [VALIDACAO.md](VALIDACAO.md).
 
-## 2. Criar o repositório e verificar a integração contínua
+## 2. Verificar a integração contínua
 
-Os modelos em [ci/](../ci/) estão inativos. Para ativar o GitHub Actions com uma conta autorizada a gerenciar workflows, mova os dois arquivos YAML para `.github/workflows/` e envie a alteração.
+Os fluxos de [API](../.github/workflows/api.yml) e [Web](../.github/workflows/web.yml) executam em push e pull request. O primeiro usa Java 25 com PostgreSQL no Testcontainers e publica o artefato de cobertura `api-coverage`. O segundo executa as verificações da interface, o build do Pages e os testes Playwright com bancos descartáveis no Docker Compose. Nenhum deles usa credenciais de produção.
 
-Os comandos seguintes criam um repositório público e enviam o código. Execute-os apenas quando decidir publicar. Eles pressupõem que o repositório ainda não existe, que não há controle remoto local e que o GitHub CLI está autenticado na conta indicada.
-
-```powershell
-gh auth status
-git remote -v
-gh repo create JoaoNevesdeSiqueira/agendai --public --source=. --remote=origin --description "Agendamento para pequenos negócios com agenda da equipe, reservas e relatórios"
-git push -u origin main
-gh repo edit JoaoNevesdeSiqueira/agendai --add-topic java,spring-boot,postgresql,react,typescript,docker,playwright
-gh run list --branch main
-```
-
-No GitHub, confira os workflows **API** e **Web** na aba Actions. Abra as execuções do commit publicado, confira os testes e baixe o artefato `api-coverage`. Ative os alertas do Dependabot. Configure uma regra para a branch principal com as verificações de API e Web após a primeira execução bem-sucedida. Bloqueie exclusões e pushes forçados. Só então inclua os badges reais das duas execuções no README usando **Create status badge** no menu de cada workflow. Veja [GitHub CLI](https://cli.github.com/manual/gh_repo_create) e [configurações do repositório](https://cli.github.com/manual/gh_repo_edit).
+Na [aba Actions](https://github.com/JoaoNevesdeSiqueira/agendai/actions), abra os dois resultados do mesmo commit. Para investigar uma falha pelo terminal, use `gh run list --branch main` e `gh run view ID --log-failed`. A publicação do Pages tem uma execução independente.
 
 ## 3. Banco dedicado no Neon
 
