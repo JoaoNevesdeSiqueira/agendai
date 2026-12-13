@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import {
   ApiError,
+  remoteDemo,
   addDays,
   businessDate,
   cleanName,
@@ -84,10 +85,23 @@ function BookingPage() {
             >
               Tentar novamente
             </button>
+            {remoteDemo && (
+              <p>
+                <a href={"?local=1" + location.hash}>
+                  Simular apenas neste navegador
+                </a>
+              </p>
+            )}
           </div>
         ) : (
           <div className="statusPanel" role="status">
             Carregando serviços…
+            {remoteDemo && (
+              <p>
+                Após um período sem uso, o servidor pode levar cerca de um
+                minuto para iniciar.
+              </p>
+            )}
           </div>
         )}
       </main>

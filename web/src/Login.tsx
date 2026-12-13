@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ArrowRight, UserRound } from "lucide-react";
-import { ApiError, post, type Session } from "./api";
+import { ApiError, localDemo, post, type Session } from "./api";
 const schema = z.object({
   email: z.email("Digite um e-mail válido."),
   password: z.string().min(1, "Digite sua senha."),
@@ -59,7 +59,7 @@ export function Login({
     <div className="login">
       {showcase ? (
         <p className="notice">
-          {import.meta.env.MODE === "pages"
+          {localDemo
             ? "Demonstração com dados fictícios. As reservas ficam apenas neste navegador."
             : "Demonstração pública com contas e reservas compartilhadas. Use apenas dados fictícios."}
         </p>

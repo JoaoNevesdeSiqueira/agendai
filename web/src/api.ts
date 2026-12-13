@@ -45,12 +45,21 @@ export class ApiError extends Error {
     this.status = status;
   }
 }
+const pages = import.meta.env?.MODE === "pages";
+const apiOrigin = pages ? import.meta.env.VITE_API_ORIGIN || "" : "";
+if (apiOrigin && !/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(apiOrigin))
+  throw new Error("Origem inválida para a API da demonstração.");
+export const localDemo =
+  pages &&
+  (!apiOrigin || new URLSearchParams(location.search).get("local") === "1");
+export const remoteDemo = pages && !localDemo;
+
 export async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  if (import.meta.env.MODE === "pages") {
+  if (localDemo) {
     const { demoRequest } = await import("./pages");
     return demoRequest(url, init) as T;
   }
-  const response = await fetch(url, {
+  const response = await fetch(apiOrigin + url, {
     ...init,
     headers: { Accept: "application/json", ...init?.headers },
   });

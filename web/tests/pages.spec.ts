@@ -1,21 +1,33 @@
 import { test, expect } from "@playwright/test";
 import { addDays, businessDate } from "../src/api";
 if (process.env.E2E_PAGES === "true") {
-  test("portfolio demo keeps a booking across reloads and shows it to the team on this browser", async ({
+  const origin = process.env.E2E_API_ORIGIN;
+  test("portfolio demo keeps a booking across reloads and shows it to the team", async ({
     page,
     baseURL,
   }) => {
     const errors: string[] = [];
+    const writes: number[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("response", (r) => {
-      if (r.status() >= 400 || r.url().includes("/api/")) errors.push(r.url());
+      const url = new URL(r.url());
+      if (
+        r.status() >= 400 ||
+        (url.pathname.startsWith("/api/") && url.origin !== origin)
+      )
+        errors.push(r.url());
+      if (
+        url.pathname.endsWith("/appointments") &&
+        r.request().method() === "POST"
+      )
+        writes.push(r.status());
     });
     const click = async (name: string | RegExp) =>
       page
         .getByRole("button", { name, exact: typeof name === "string" })
         .first()
         .click();
-    await page.goto(baseURL!);
+    await page.goto(origin ? baseURL! : baseURL! + "?local=1");
     await click(/^Corte .*min/);
     await click("Continuar");
     await click(/Alex/);
@@ -23,12 +35,17 @@ if (process.env.E2E_PAGES === "true") {
     let date = addDays(businessDate(new Date(), "America/Sao_Paulo"), 6);
     if (new Date(date + "T12:00Z").getUTCDay() === 0) date = addDays(date, 1);
     await page.getByLabel("Escolher outra data").fill(date);
-    await click("09:00");
+    await page.locator(".slots button").first().click();
     await click("Continuar");
-    await expect(page.getByText(/apenas neste navegador/)).toBeVisible();
+    await expect(
+      page.getByText(
+        origin ? /reservas compartilhadas/ : /apenas neste navegador/,
+      ),
+    ).toBeVisible();
     await click("Usar conta de demonstração");
     await click("Confirmar reserva");
     await expect(page.getByText("Horário reservado!")).toBeVisible();
+    expect(writes).toEqual(origin ? [201] : []);
     const id = await page.locator(".receipt .kicker").textContent();
     await page.reload();
     await expect(page.getByText(id!, { exact: true })).toBeVisible();

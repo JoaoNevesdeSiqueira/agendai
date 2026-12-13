@@ -16,6 +16,7 @@ import { Header } from "./Layout";
 import { Login } from "./Login";
 import {
   businessDate,
+  remoteDemo,
   cleanName,
   endpoint,
   request,
@@ -73,9 +74,18 @@ function Workspace({ slug }: { slug: string }) {
                 >
                   Tentar novamente
                 </button>
+                {remoteDemo && (
+                  <a href={"?local=1" + location.hash}>
+                    Simular apenas neste navegador
+                  </a>
+                )}
               </p>
             ) : !catalog.data ? (
-              <p role="status">Carregando…</p>
+              <p role="status">
+                {remoteDemo
+                  ? "Carregando a agenda… O servidor pode levar cerca de um minuto para iniciar."
+                  : "Carregando…"}
+              </p>
             ) : (
               <Login
                 staff
