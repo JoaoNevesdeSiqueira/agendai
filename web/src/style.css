@@ -17,6 +17,21 @@ body {
   margin: 0;
   min-width: 280px;
 }
+.demoAlternative {
+  display: block;
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.demoAlternative a {
+  display: block;
+  padding: 12px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+  color: var(--ink);
+}
 button,
 input {
   font: inherit;

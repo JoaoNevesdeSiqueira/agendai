@@ -2,6 +2,22 @@ import { test, expect } from "@playwright/test";
 import { addDays, businessDate } from "../src/api";
 if (process.env.E2E_PAGES === "true") {
   const origin = process.env.E2E_API_ORIGIN;
+  if (origin) {
+    test("lets a visitor opt into an isolated demo if the API is unavailable", async ({
+      page,
+      baseURL,
+    }) => {
+      await page.route(origin + "/api/**", (route) => route.abort());
+      await page.goto(baseURL! + "#/painel/barbearia-demo");
+      await page
+        .getByRole("link", { name: "Simular apenas neste navegador" })
+        .click();
+      await expect(page.getByText("Simulação local")).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Profissional" }),
+      ).toBeVisible();
+    });
+  }
   test("portfolio demo keeps a booking across reloads and shows it to the team", async ({
     page,
     baseURL,

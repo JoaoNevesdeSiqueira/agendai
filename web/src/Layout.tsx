@@ -12,12 +12,24 @@ import { type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   cleanName,
+  localDemo,
+  remoteDemo,
   money,
   clockTime,
   dateLabel,
   type Catalog,
   type Offering,
 } from "./api";
+export function DemoAlternative({ loading = false }: { loading?: boolean }) {
+  if (!remoteDemo) return null;
+  return (
+    <span className="demoAlternative">
+      {loading &&
+        "Após um período sem uso, o servidor pode levar mais de um minuto para iniciar. "}
+      <a href={"?local=1" + location.hash}>Simular apenas neste navegador</a>
+    </span>
+  );
+}
 export function Header({
   demo,
   staffSlug,
@@ -40,7 +52,7 @@ export function Header({
           {demo && (
             <span className="demoTag">
               <i />
-              Demonstração
+              {localDemo ? "Simulação local" : "Demonstração"}
             </span>
           )}
           {staffSlug && (
