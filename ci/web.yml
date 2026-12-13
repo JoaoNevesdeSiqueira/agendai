@@ -4,24 +4,38 @@ permissions:
   contents: read
 jobs:
   verify:
+    name: React and Playwright
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
-      - uses: pnpm/action-setup@v4
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          version: 11.25.0
+          package_json_file: web/package.json
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: node scripts/netlify.mjs
         env:
           PUBLIC_API_ORIGIN: https://agendai-example.onrender.com
       - run: pnpm exec playwright install --with-deps chromium
+      - name: Test the Pages build without touching the shared database
+        env:
+          VITE_API_ORIGIN: https://agendai-example.onrender.com
+          WEB_ORIGIN: http://127.0.0.1:4173/agendai/
+          E2E_PAGES: 'true'
+        run: |
+          pnpm run build:pages
+          pnpm exec vite preview --base=/agendai/ --outDir dist/pages --host 127.0.0.1 --strictPort --port 4173 &
+          trap 'kill $!' EXIT
+          curl --retry 12 --retry-delay 1 --retry-connrefused --fail --silent --show-error "$WEB_ORIGIN" >/dev/null
+          pnpm exec playwright test tests/pages.spec.ts
       - run: docker compose config --quiet && docker compose up --build --wait --wait-timeout 210
         working-directory: .
       - run: pnpm e2e
