@@ -1,4 +1,4 @@
-# Agendaí
+# ![Agendaí](docs/img/cover.svg)
 
 **[Experimentar o agendamento](https://joaonevesdesiqueira.github.io/agendai/)** · [Abrir painel da equipe](https://joaonevesdesiqueira.github.io/agendai/#/painel/barbearia-demo)
 

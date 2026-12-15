@@ -1,4 +1,4 @@
-# Agendaí
+# ![Agendaí](docs/img/cover-en.svg)
 
 **[Try the live demo](https://joaonevesdesiqueira.github.io/agendai/)** · [Staff dashboard](https://joaonevesdesiqueira.github.io/agendai/#/painel/barbearia-demo)
 
