@@ -49,10 +49,14 @@ const pages = import.meta.env?.MODE === "pages";
 const apiOrigin = pages ? import.meta.env.VITE_API_ORIGIN || "" : "";
 if (apiOrigin && !/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(apiOrigin))
   throw new Error("Origem inválida para a API da demonstração.");
-export const localDemo =
-  pages &&
-  (!apiOrigin || new URLSearchParams(location.search).get("local") === "1");
-export const remoteDemo = pages && !localDemo;
+export const sharedDemoAvailable = Boolean(apiOrigin);
+const params = pages ? new URLSearchParams(location.search) : null;
+// Never change storage during a booking or send local reservations to the server.
+export const remoteDemo =
+  sharedDemoAvailable &&
+  params?.get("online") === "1" &&
+  params.get("local") !== "1";
+export const localDemo = pages && !remoteDemo;
 
 export async function request<T>(url: string, init?: RequestInit): Promise<T> {
   if (localDemo) {

@@ -2,13 +2,39 @@ import { test, expect } from "@playwright/test";
 import { addDays, businessDate } from "../src/api";
 if (process.env.E2E_PAGES === "true") {
   const origin = process.env.E2E_API_ORIGIN;
+  if (!origin) {
+    test("opens immediately without a backend, even after switching modes", async ({
+      page,
+      baseURL,
+    }) => {
+      let calls = 0;
+      await page.route("**/api/**", (route) => {
+        calls++;
+        return route.abort();
+      });
+      await page.goto(baseURL!);
+      await expect(
+        page.getByRole("button", { name: /^Corte .*min/ }).first(),
+      ).toBeVisible();
+      expect(calls).toBe(0);
+      const online = page.getByRole("link", { name: "Usar API Java" });
+      await expect(online).toHaveAttribute("href", /^\?online=1/);
+      await online.click();
+      await expect.poll(() => calls).toBeGreaterThan(0);
+      await page.getByRole("link", { name: "Usar simulação local" }).click();
+      await expect(
+        page.getByRole("button", { name: /^Corte .*min/ }).first(),
+      ).toBeVisible();
+      await expect(page.getByText("Reservas só neste navegador")).toBeVisible();
+    });
+  }
   if (origin) {
     test("lets a visitor opt into an isolated demo if the API is unavailable", async ({
       page,
       baseURL,
     }) => {
       await page.route(origin + "/api/**", (route) => route.abort());
-      await page.goto(baseURL! + "#/painel/barbearia-demo");
+      await page.goto(baseURL! + "?online=1#/painel/barbearia-demo");
       await page
         .getByRole("link", { name: "Simular apenas neste navegador" })
         .click();
@@ -43,7 +69,7 @@ if (process.env.E2E_PAGES === "true") {
         .getByRole("button", { name, exact: typeof name === "string" })
         .first()
         .click();
-    await page.goto(origin ? baseURL! : baseURL! + "?local=1");
+    await page.goto(origin ? baseURL! + "?online=1" : baseURL!);
     await click(/^Corte .*min/);
     await click("Continuar");
     await click(/Alex/);

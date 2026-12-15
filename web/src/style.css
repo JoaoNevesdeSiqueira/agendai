@@ -17,6 +17,25 @@ body {
   margin: 0;
   min-width: 280px;
 }
+.demoMode {
+  background: #e9efe8;
+  font-size: 13px;
+  color: var(--ink);
+}
+.demoMode .shell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 6px;
+}
+.demoMode a {
+  padding-block: 6px;
+  text-underline-offset: 3px;
+  font-weight: 700;
+  color: inherit;
+}
 .demoAlternative {
   display: block;
   margin-top: 12px;

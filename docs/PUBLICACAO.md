@@ -2,7 +2,7 @@
 
 ## GitHub Pages em uso
 
-A [demonstração publicada](https://joaonevesdesiqueira.github.io/agendai/) usa HTTPS e rotas por fragmento. A interface consulta a API do Render com `PUBLIC_WEB_ORIGIN=https://joaonevesdesiqueira.github.io` configurado no servidor. O Spring Boot usa o perfil `showcase` e uma conexão TLS direta ao PostgreSQL do Neon. A publicação no Render é manual pelo repositório público, com a raiz `api`, Dockerfile padrão e verificação em `/actuator/health`.
+A [demonstração publicada](https://joaonevesdesiqueira.github.io/agendai/) usa HTTPS e rotas por fragmento. No modo compartilhado, a interface consulta a API do Render com `PUBLIC_WEB_ORIGIN=https://joaonevesdesiqueira.github.io` configurado no servidor. O Spring Boot usa o perfil `showcase` e uma conexão TLS direta ao PostgreSQL do Neon. A publicação no Render é manual pelo repositório público, com a raiz `api`, Dockerfile padrão e verificação em `/actuator/health`.
 
 Para gerar os arquivos em `web/`, execute em PowerShell depois dos outros builds, pois o build normal limpa `dist`.
 
@@ -15,7 +15,7 @@ Remove-Item Env:VITE_API_ORIGIN
 
 Publique o conteúdo de `web/dist/pages/` na raiz da branch `gh-pages` junto com um arquivo vazio `.nojekyll`. O caminho base é `/agendai/`. A origem HTTPS é pública. Mantenha senhas e chaves exclusivamente no servidor.
 
-O parâmetro [`?local=1`](https://joaonevesdesiqueira.github.io/agendai/?local=1) antes do fragmento seleciona a simulação no navegador. O mesmo modo é usado em builds Pages sem `VITE_API_ORIGIN`. Se o servidor demorar ou falhar, o visitante pode escolher o simulador. A tela identifica esse modo, que mantém as reservas separadas e não sincroniza dados com a API.
+Por padrão, o Pages roda no navegador. Use [?online=1](https://joaonevesdesiqueira.github.io/agendai/?online=1) antes do fragmento para testar a API configurada. O parâmetro ?local=1 mantém a simulação mesmo que ambos sejam informados. A troca é explícita e não transfere reservas.
 
 ## Como reproduzir a infraestrutura
 

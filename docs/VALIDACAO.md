@@ -1,5 +1,9 @@
 # Validação do Agendaí
 
+## Abertura da demonstração em 15/12/2026
+
+O teste do Pages bloqueia a API e confere que a tela inicial abre sem fazer nenhuma chamada ao servidor. Depois, seleciona a API e retorna à simulação. Outro cenário cobre a reserva e a agenda da equipe. Para a integração real, o teste com E2E_API_ORIGIN usa ?online=1.
+
 ## Teste complementar da demonstração publicada
 
 Em 13/12/2026 o [GitHub Pages publicou a interface conectada](https://github.com/JoaoNevesdeSiqueira/agendai/actions/runs/49181404757). O Render compilou a imagem Docker da API com Java 25, o Flyway validou seis migrações no PostgreSQL do Neon e a verificação de saúde retornou `UP`. O Maven aprovou 20 testes locais, incluindo a validação da origem nas requisições CORS. O frontend passou nos sete testes de unidade, na análise estática e nos builds normal e Pages.

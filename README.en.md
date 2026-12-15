@@ -2,9 +2,9 @@
 
 **[Try the live demo](https://joaonevesdesiqueira.github.io/agendai/)** · [Staff dashboard](https://joaonevesdesiqueira.github.io/agendai/#/painel/barbearia-demo)
 
-The React demo on GitHub Pages connects to the [Spring Boot API on Render](https://agendai-api-jpneves.onrender.com/actuator/health) and PostgreSQL on Neon. **Accounts and bookings are shared. Use fictional data only.** Book an appointment, then select **Ver na agenda da equipe** on the receipt to find it in the staff view.
+The demo opens in the browser without waiting for the server. Book a slot with sample data, then select **Ver na agenda da equipe** to check the appointment in the staff view. Bookings stay in this browser.
 
-The free server may take over a minute to start. The [browser simulation](https://joaonevesdesiqueira.github.io/agendai/?local=1) keeps appointments on your device and works independently of the API.
+Select **Usar API Java** for the [shared demo](https://joaonevesdesiqueira.github.io/agendai/?online=1) with Spring Boot on Render and PostgreSQL on Neon. Startup can take over a minute. Use fictional data only. The two modes keep separate bookings.
 
 [Local verification](docs/VALIDACAO.md) · [Deployment guide](docs/PUBLICACAO.md) · [Changelog](CHANGELOG.md)
 

@@ -12,6 +12,7 @@ import { type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   cleanName,
+  sharedDemoAvailable,
   localDemo,
   remoteDemo,
   money,
@@ -40,28 +41,46 @@ export function Header({
   children?: ReactNode;
 }) {
   return (
-    <header className="top">
-      <div className="shell mast">
-        <div className="brand">
-          <span className="brandIcon">
-            <CalendarCheck2 size={21} />
-          </span>
-          Agenda<span className="brandAccent">í</span>
-        </div>
-        <div className="mastLinks">
-          {demo && (
-            <span className="demoTag">
-              <i />
-              {localDemo ? "Simulação local" : "Demonstração"}
+    <>
+      <header className="top">
+        <div className="shell mast">
+          <div className="brand">
+            <span className="brandIcon">
+              <CalendarCheck2 size={21} />
             </span>
-          )}
-          {staffSlug && (
-            <Link to={"/painel/" + encodeURIComponent(staffSlug)}>Painel</Link>
-          )}
-          {children}
+            Agenda<span className="brandAccent">í</span>
+          </div>
+          <div className="mastLinks">
+            {demo && (
+              <span className="demoTag">
+                <i />
+                {localDemo ? "Simulação local" : "Demonstração"}
+              </span>
+            )}
+            {staffSlug && (
+              <Link to={"/painel/" + encodeURIComponent(staffSlug)}>
+                Painel
+              </Link>
+            )}
+            {children}
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+      {demo && sharedDemoAvailable && (
+        <aside className="demoMode" aria-label="Modo da demonstração">
+          <div className="shell">
+            <span>
+              {localDemo
+                ? "Reservas só neste navegador"
+                : "Reservas compartilhadas"}
+            </span>
+            <a href={(localDemo ? "?online=1" : "?local=1") + location.hash}>
+              {localDemo ? "Usar API Java" : "Usar simulação local"}
+            </a>
+          </div>
+        </aside>
+      )}
+    </>
   );
 }
 export function Hero({ catalog, demo }: { catalog: Catalog; demo: boolean }) {
